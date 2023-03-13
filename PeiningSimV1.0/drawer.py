@@ -12,8 +12,9 @@ To highlight a rectangle, double-click on the rectangle in the list widget.
 
 '''
 import pyqtgraph as pg
-from PyQt5.QtWidgets import QApplication, QWidget, QPushButton, QLineEdit, QLabel, QVBoxLayout, QHBoxLayout, QListWidgetItem, QListWidget, QToolTip
+from PyQt5.QtWidgets import QApplication, QMenu, QMenuBar, QWidget, QPushButton, QLineEdit, QLabel, QVBoxLayout, QHBoxLayout, QListWidgetItem, QListWidget, QToolTip, QAction, QDialog, QTextBrowser
 from PyQt5.QtCore import Qt
+from pyqtgraph.graphicsItems.ROI import Handle
 
 
 class RectangleDrawer(QWidget):
@@ -22,7 +23,7 @@ class RectangleDrawer(QWidget):
 
         # 创建画布
         self.plot_widget = pg.PlotWidget()
-        self.plot_widget.setFixedSize(800, 800)
+        self.plot_widget.setFixedSize(1800, 1000)
         self.rectangles = []
 
         # 创建文本框和按钮
@@ -88,51 +89,66 @@ class RectangleDrawer(QWidget):
         # 连接列表项的双击事件
         self.rectangles_list.itemDoubleClicked.connect(self.highlight_rectangle)
 
+        #创建帮助菜单栏
+        menu_bar = QMenuBar()
+        main_layout.setMenuBar(menu_bar)
+
+        help_menu = QMenu('Help', self)
+        menu_bar.addMenu(help_menu)
+
+        about_action = QAction('About', self)
+        about_action.triggered.connect(self.show_about_dialog)
+        help_menu.addAction(about_action)
+
+        handbook_action = QAction('Handbook', self)
+        handbook_action.triggered.connect(self.show_handbook_dialog)
+        help_menu.addAction(handbook_action)
+
 
     def draw_rectangle(self):
-            # 从文本框中获取矩形的位置和大小
-            x = float(self.x_edit.text())
-            y = float(self.y_edit.text())
-            width = float(self.width_edit.text())
-            height = float(self.height_edit.text())
+        # 从文本框中获取矩形的位置和大小
+        x = float(self.x_edit.text())
+        y = float(self.y_edit.text())
+        width = float(self.width_edit.text())
+        height = float(self.height_edit.text())
 
-            # 在画布上绘制矩形
-            rect_item = pg.QtGui.QGraphicsRectItem(x, y, width, height)
-            pen = pg.mkPen(color='w', width=2)
-            rect_item.setPen(pen)
-            self.plot_widget.addItem(rect_item)
+        # 在画布上绘制矩形
+        rect_item = pg.QtGui.QGraphicsRectItem(x, y, width, height)
+        pen = pg.mkPen(color='w', width=2)
+        rect_item.setPen(pen)
+        self.plot_widget.addItem(rect_item)
 
-            # 将新矩形的信息添加到列表中
-            rect_dict = {
-                'id': id(rect_item),
-                'x': x,
-                'y': y,
-                'width': width,
-                'height': height,
-                'item': rect_item,
-                'name': f'Rectangle {len(self.rectangles) + 1}: ({x}, {y}), ({width}, {height})'
-            }
-            self.rectangles.append(rect_dict)
-            self.refresh_rectangles_list()
+        # 将新矩形的信息添加到列表中
+        rect_dict = {
+            'id': id(rect_item),
+            'x': x,
+            'y': y,
+            'width': width,
+            'height': height,
+            'item': rect_item,
+            'name': f'Rectangle {len(self.rectangles) + 1}: ({x}, {y}), ({width}, {height})'
+        }
+        self.rectangles.append(rect_dict)
+        self.refresh_rectangles_list()
 
     def delete_rectangle(self):
-            # 从列表中删除选定的矩形
-            current_row = self.rectangles_list.currentRow()
-            if current_row < 0:
-                return
-            selected_item = self.rectangles_list.currentItem()
-            selected_id = selected_item.data(Qt.UserRole)
-            for i, rect in enumerate(self.rectangles):
-                if rect['id'] == selected_id:
-                    self.rectangles.pop(i)
-                    break
-            self.refresh_rectangles_list()
+        # 从列表中删除选定的矩形
+        current_row = self.rectangles_list.currentRow()
+        if current_row < 0:
+            return
+        selected_item = self.rectangles_list.currentItem()
+        selected_id = selected_item.data(Qt.UserRole)
+        for i, rect in enumerate(self.rectangles):
+            if rect['id'] == selected_id:
+                self.rectangles.pop(i)
+                break
+        self.refresh_rectangles_list()
 
-            # 从画布上删除选定的矩形
-            for item in self.plot_widget.items():
-                if id(item) == selected_id:
-                    self.plot_widget.removeItem(item)
-                    break
+        # 从画布上删除选定的矩形
+        for item in self.plot_widget.items():
+            if id(item) == selected_id:
+                self.plot_widget.removeItem(item)
+                break
 
     def refresh_rectangles_list(self):
         # 刷新矩形列表
@@ -191,3 +207,38 @@ class RectangleDrawer(QWidget):
         # 更新矩形列表中的显示信息
         selected_rect['name'] = f'Rectangle {current_row + 1}: ({x}, {y}), ({width}, {height})'
         self.refresh_rectangles_list()
+
+    def show_about_dialog(self):
+        about_dialog = QDialog(self)
+        about_dialog.setWindowTitle('About')
+        about_dialog.resize(900, 500)
+        about_layout = QVBoxLayout()
+        about_text_browser = QTextBrowser()
+        about_text_browser.setOpenExternalLinks(True)
+        about_text_browser.setHtml('<h2>Rectangle Drawer</h2>'
+                             '<p>Version 1.0</p>'
+                             '<p>This program is a drawing application part for the simulation application implemented using PyQt5 and pyqtgraph.</p>'
+                             '<p>Author: PeiningLiu</p>'
+                             '<p>Date: 2023-03-13</p>'
+                             '<p>GitHub: <a href="https://github.com/liupeining/peiningsim">https://github.com/liupeining/peiningsim</a></p>'
+                             '<p>private repository</p>')
+        about_layout.addWidget(about_text_browser)
+        about_dialog.setLayout(about_layout)
+        about_dialog.exec_()
+
+    def show_handbook_dialog(self):
+        dialog = QDialog(self)
+        dialog.setWindowTitle('Handbook')
+        dialog.resize(1200, 700)
+        layout = QVBoxLayout()
+        text_browser = QTextBrowser()
+        text_browser.setOpenExternalLinks(True)
+        text_browser.setHtml('<h2>Rectangle Drawer User Handbook</h2>'
+                             '<h3>Getting Started</h3>'
+                             '<p>To draw a rectangle, enter the x and y coordinates, width, and height of the rectangle in the text boxes, and click the "Draw" button.</p>'
+                             '<p>To delete a rectangle, select a rectangle from the list widget and click the "Delete" button.</p>'
+                             '<p>To modify a rectangle, select a rectangle from the list widget, modify the rectangle parameters in the text boxes, and click the "Change" button.</p>'
+                             '<p>To highlight a rectangle, double-click on the rectangle in the list widget.</p>')
+        layout.addWidget(text_browser)
+        dialog.setLayout(layout)
+        dialog.exec_()
