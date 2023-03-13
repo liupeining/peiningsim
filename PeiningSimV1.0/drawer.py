@@ -1,8 +1,21 @@
+'''
+
+Author: PeiningLiu
+Date: 2023-03-13
+
+Description: This program is a drawing application part for the simulation application implemented using PyQt5 and pyqtgraph.
+It allows users to draw, delete, change, and highlight rectangles on a canvas. The rectangle information is displayed in a list widget, and can be modified through the text boxes.
+To draw a rectangle, enter the x and y coordinates, width, and height of the rectangle in the text boxes, and click the "Draw" button.
+To delete a rectangle, select a rectangle from the list widget and click the "Delete" button.
+To modify a rectangle, select a rectangle from the list widget, modify the rectangle parameters in the text boxes, and click the "Change" button.
+To highlight a rectangle, double-click on the rectangle in the list widget.
+
+'''
 import pyqtgraph as pg
-from PyQt5.QtWidgets import QApplication, QWidget, QPushButton, QLineEdit, QLabel, QVBoxLayout, QHBoxLayout, QListWidgetItem, QListWidget
+from PyQt5.QtWidgets import QApplication, QWidget, QPushButton, QLineEdit, QLabel, QVBoxLayout, QHBoxLayout, QListWidgetItem, QListWidget, QToolTip
 from PyQt5.QtCore import Qt
 
-#这是一个名为 RectangleDrawer 的类，它是从 QWidget 类继承而来。在 __init__ 方法中，它创建了一个画布、四个文本框、两个按钮、四个标签和三个布局。
+
 class RectangleDrawer(QWidget):
     def __init__(self):
         super().__init__()
@@ -19,6 +32,7 @@ class RectangleDrawer(QWidget):
         self.height_edit = QLineEdit()
         self.draw_button = QPushButton('Draw')
         self.delete_button = QPushButton('Delete')
+        self.change_button = QPushButton('Change')
 
         # 创建标签
         x_label = QLabel('X:')
@@ -52,6 +66,7 @@ class RectangleDrawer(QWidget):
         button_layout = QHBoxLayout()
         button_layout.addWidget(self.draw_button)
         button_layout.addWidget(self.delete_button)
+        button_layout.addWidget(self.change_button)
 
         list_layout = QVBoxLayout()
         self.rectangles_list = QListWidget()
@@ -68,6 +83,7 @@ class RectangleDrawer(QWidget):
         # 连接按钮的点击事件
         self.draw_button.clicked.connect(self.draw_rectangle)
         self.delete_button.clicked.connect(self.delete_rectangle)
+        self.change_button.clicked.connect(self.change_rectangle)
 
         # 连接列表项的双击事件
         self.rectangles_list.itemDoubleClicked.connect(self.highlight_rectangle)
@@ -94,7 +110,7 @@ class RectangleDrawer(QWidget):
                 'width': width,
                 'height': height,
                 'item': rect_item,
-                'name': f'Rectangle {len(self.rectangles) + 1}'
+                'name': f'Rectangle {len(self.rectangles) + 1}: ({x}, {y}), ({width}, {height})'
             }
             self.rectangles.append(rect_dict)
             self.refresh_rectangles_list()
@@ -135,12 +151,43 @@ class RectangleDrawer(QWidget):
             if rect['id'] == selected_id:
                 pen = pg.mkPen(color='y', width=2)
                 rect['item'].setPen(pen)
+
+                # 将矩形参数显示在文本框中
+                self.x_edit.setText(str(rect['x']))
+                self.y_edit.setText(str(rect['y']))
+                self.width_edit.setText(str(rect['width']))
+                self.height_edit.setText(str(rect['height']))
             else:
                 pen = pg.mkPen(color='w', width=2)
                 rect['item'].setPen(pen)
 
-if __name__ == '__main__':
-    app = QApplication([])
-    window = RectangleDrawer()
-    window.show()
-    app.exec_()
+    def change_rectangle(self):
+        # 获取当前选中的矩形信息
+        current_row = self.rectangles_list.currentRow()
+        if current_row < 0:
+            return
+        selected_item = self.rectangles_list.currentItem()
+        selected_id = selected_item.data(Qt.UserRole)
+        for rect in self.rectangles:
+            if rect['id'] == selected_id:
+                selected_rect = rect
+                break
+
+        # 获取修改后的矩形参数
+        x = float(self.x_edit.text())
+        y = float(self.y_edit.text())
+        width = float(self.width_edit.text())
+        height = float(self.height_edit.text())
+
+        # 更新矩形信息
+        selected_rect['x'] = x
+        selected_rect['y'] = y
+        selected_rect['width'] = width
+        selected_rect['height'] = height
+
+        # 更新矩形在画布上的位置和大小
+        selected_rect['item'].setRect(x, y, width, height)
+
+        # 更新矩形列表中的显示信息
+        selected_rect['name'] = f'Rectangle {current_row + 1}: ({x}, {y}), ({width}, {height})'
+        self.refresh_rectangles_list()
