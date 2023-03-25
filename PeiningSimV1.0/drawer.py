@@ -12,9 +12,15 @@ To highlight a rectangle, double-click on the rectangle in the list widget.
 
 '''
 import pyqtgraph as pg
-from PyQt5.QtWidgets import QApplication, QMenu, QMenuBar, QWidget, QPushButton, QLineEdit, QLabel, QVBoxLayout, QHBoxLayout, QListWidgetItem, QListWidget, QToolTip, QAction, QDialog, QTextBrowser
+from PyQt5.QtWidgets import QApplication, QMenu, QMenuBar, QWidget, QPushButton, QLineEdit, QLabel, QVBoxLayout, QHBoxLayout, QListWidgetItem, QListWidget, QToolTip, QAction, QDialog, QInputDialog
 from PyQt5.QtCore import Qt
+from pyqtgraph.Point import Point
 from pyqtgraph.graphicsItems.ROI import Handle
+from scipy.spatial import Delaunay
+import random
+import numpy as np
+from scipy.spatial import ConvexHull
+import triangle
 
 
 class RectangleDrawer(QWidget):
@@ -24,6 +30,7 @@ class RectangleDrawer(QWidget):
         # 创建画布
         self.plot_widget = pg.PlotWidget()
         self.plot_widget.setFixedSize(1800, 1000)
+        self.plot_widget.setAspectLocked(True, ratio=1)
         self.rectangles = []
 
         # 创建文本框和按钮
@@ -31,15 +38,19 @@ class RectangleDrawer(QWidget):
         self.y_edit = QLineEdit()
         self.width_edit = QLineEdit()
         self.height_edit = QLineEdit()
-        self.draw_button = QPushButton('Draw')
+        self.draw_button = QPushButton('Rectangle')
         self.delete_button = QPushButton('Delete')
         self.change_button = QPushButton('Change')
+        self.triangulate_button = QPushButton('Triangulate')
+        self.line_button = QPushButton('Line')
+        #self.undo_button = QPushButton('Undo')
+        #self.redo_button = QPushButton('Redo')
 
         # 创建标签
-        x_label = QLabel('X:')
-        y_label = QLabel('Y:')
-        width_label = QLabel('Width:')
-        height_label = QLabel('Height:')
+        x_label = QLabel('X(start_x):')
+        y_label = QLabel('Y(start_y):')
+        width_label = QLabel('Width(end_x):')
+        height_label = QLabel('Height(end_y):')
 
         # 创建布局
         x_layout = QHBoxLayout()
@@ -66,8 +77,14 @@ class RectangleDrawer(QWidget):
 
         button_layout = QHBoxLayout()
         button_layout.addWidget(self.draw_button)
+        button_layout.addWidget(self.line_button)
         button_layout.addWidget(self.delete_button)
         button_layout.addWidget(self.change_button)
+        button_layout.addWidget(self.triangulate_button)
+
+        #button_layout2 = QHBoxLayout()
+        #button_layout2.addWidget(self.undo_button)
+        #button_layout2.addWidget(self.redo_button)
 
         list_layout = QVBoxLayout()
         self.rectangles_list = QListWidget()
@@ -85,6 +102,10 @@ class RectangleDrawer(QWidget):
         self.draw_button.clicked.connect(self.draw_rectangle)
         self.delete_button.clicked.connect(self.delete_rectangle)
         self.change_button.clicked.connect(self.change_rectangle)
+        self.triangulate_button.clicked.connect(self.triangulate_rectangles)
+        self.line_button.clicked.connect(self.draw_line)
+        #self.undo_button.clicked.connect(self.undo)
+        #self.redo_button.clicked.connect(self.redo)
 
         # 连接列表项的双击事件
         self.rectangles_list.itemDoubleClicked.connect(self.highlight_rectangle)
@@ -128,14 +149,33 @@ class RectangleDrawer(QWidget):
             'item': rect_item,
             'name': f'Rectangle {len(self.rectangles) + 1}: ({x}, {y}), ({width}, {height})'
         }
+
         self.rectangles.append(rect_dict)
         self.refresh_rectangles_list()
+
+
+
+    def draw_line(self):
+        # 从文本框中获取线段的起始点和结束点
+        start_x = float(self.x_edit.text())
+        start_y = float(self.y_edit.text())
+        end_x = float(self.width_edit.text())
+        end_y = float(self.height_edit.text())
+
+        # 在画布上绘制线段
+        line_item = pg.QtGui.QGraphicsLineItem(start_x, start_y, end_x, end_y)
+        pen = pg.mkPen(color='w', width=2)
+        line_item.setPen(pen)
+        self.plot_widget.addItem(line_item)
+
+
 
     def delete_rectangle(self):
         # 从列表中删除选定的矩形
         current_row = self.rectangles_list.currentRow()
         if current_row < 0:
             return
+
         selected_item = self.rectangles_list.currentItem()
         selected_id = selected_item.data(Qt.UserRole)
         for i, rect in enumerate(self.rectangles):
@@ -150,6 +190,8 @@ class RectangleDrawer(QWidget):
                 self.plot_widget.removeItem(item)
                 break
 
+
+
     def refresh_rectangles_list(self):
         # 刷新矩形列表
         self.rectangles_list.clear()
@@ -160,9 +202,12 @@ class RectangleDrawer(QWidget):
             item.setData(Qt.DisplayRole, rect['name'])
             self.rectangles_list.addItem(item)
 
+
+
     def highlight_rectangle(self, item):
         # 在画布上高亮选定的矩形
         selected_id = item.data(Qt.UserRole)
+
         for rect in self.rectangles:
             if rect['id'] == selected_id:
                 pen = pg.mkPen(color='y', width=2)
@@ -177,11 +222,14 @@ class RectangleDrawer(QWidget):
                 pen = pg.mkPen(color='w', width=2)
                 rect['item'].setPen(pen)
 
+
+
     def change_rectangle(self):
         # 获取当前选中的矩形信息
         current_row = self.rectangles_list.currentRow()
         if current_row < 0:
             return
+
         selected_item = self.rectangles_list.currentItem()
         selected_id = selected_item.data(Qt.UserRole)
         for rect in self.rectangles:
@@ -208,6 +256,8 @@ class RectangleDrawer(QWidget):
         selected_rect['name'] = f'Rectangle {current_row + 1}: ({x}, {y}), ({width}, {height})'
         self.refresh_rectangles_list()
 
+
+
     def show_about_dialog(self):
         about_dialog = QDialog(self)
         about_dialog.setWindowTitle('About')
@@ -226,6 +276,8 @@ class RectangleDrawer(QWidget):
         about_dialog.setLayout(about_layout)
         about_dialog.exec_()
 
+
+
     def show_handbook_dialog(self):
         dialog = QDialog(self)
         dialog.setWindowTitle('Handbook')
@@ -242,3 +294,66 @@ class RectangleDrawer(QWidget):
         layout.addWidget(text_browser)
         dialog.setLayout(layout)
         dialog.exec_()
+
+
+
+    def triangulate_rectangles(self):
+        # 调用QInputDialog获取用户输入
+        area, ok = QInputDialog.getDouble(None, 'Input mesh area', 'Please enter the size of mesh area', 0.01, 0.0001, 10, 4)
+
+        if not ok: 
+            return
+
+        # 获取点集和线段集
+        points = []
+        segments = set()
+        for rect in self.rectangles:
+            points.extend([(rect['x'], rect['y']),
+                           (rect['x'] + rect['width'], rect['y']),
+                           (rect['x'] + rect['width'], rect['y'] + rect['height']),
+                           (rect['x'], rect['y'] + rect['height'])])
+
+            segments.update([(len(points) - 4, len(points) - 3),
+                             (len(points) - 3, len(points) - 2),
+                             (len(points) - 2, len(points) - 1),
+                             (len(points) - 1, len(points) - 4)])
+
+        for item in self.plot_widget.items():
+            if isinstance(item, pg.QtGui.QGraphicsLineItem):
+                start = item.line().p1()
+                end = item.line().p2()
+                start_index = len(points)
+                points.extend([(start.x(), start.y()), (end.x(), end.y())])
+                segments.add((start_index, start_index + 1))
+
+        # 将points和segments转换为numpy.array类型
+        points = np.array(points)
+        segments = np.array(list(segments))
+
+        # 调用triangle库进行网格分割
+        mesh = triangle.triangulate({'vertices': points, 'segments': segments}, f'pa{area}')
+
+        # 在画布上绘制三角网格
+        lines = mesh['segments']
+        tris = mesh['triangles']
+        pen = pg.mkPen(color='y', width=1)
+        for line in lines:
+            start = mesh['vertices'][line[0]]
+            end = mesh['vertices'][line[1]]
+            line_item = pg.QtGui.QGraphicsLineItem(start[0], start[1], end[0], end[1])
+            line_item.setPen(pen)
+            self.plot_widget.addItem(line_item)
+
+        for tri in tris:
+            p1 = mesh['vertices'][tri[0]]
+            p2 = mesh['vertices'][tri[1]]
+            p3 = mesh['vertices'][tri[2]]
+            polygon = pg.QtGui.QPolygonF([pg.QtCore.QPointF(p1[0], p1[1]),
+                                          pg.QtCore.QPointF(p2[0], p2[1]),
+                                          pg.QtCore.QPointF(p3[0], p3[1])])
+            tri_item = pg.QtGui.QGraphicsPolygonItem(polygon)
+            tri_item.setPen(pen)
+            self.plot_widget.addItem(tri_item)
+
+
+
