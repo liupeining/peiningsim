@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 '''
 
 Author: PeiningLiu
@@ -12,14 +13,11 @@ To highlight a rectangle, double-click on the rectangle in the list widget.
 
 '''
 import pyqtgraph as pg
-from PyQt5.QtWidgets import QApplication, QMenu, QMenuBar, QWidget, QPushButton, QLineEdit, QLabel, QVBoxLayout, QHBoxLayout, QListWidgetItem, QListWidget, QToolTip, QAction, QDialog, QInputDialog, QTextBrowser
+from PyQt5.QtWidgets import QMenu, QMenuBar, QWidget, QVBoxLayout, QListWidgetItem, QAction, QDialog, QInputDialog, QTextBrowser
 from PyQt5.QtCore import Qt
-from pyqtgraph.Point import Point
-from pyqtgraph.graphicsItems.ROI import Handle
-import numpy as np
-import triangle
 from meshTriangulate import MeshTriangulate
 from drawerInit import DrawerInit
+from closedShape import ClosedShape
 
 
 class RectangleDrawer(QWidget):
@@ -111,6 +109,17 @@ class RectangleDrawer(QWidget):
             'name': f'Line {len(self.drawer.lines) + 1}: ({start_x}, {start_y}), ({end_x}, {end_y})'
         }
         self.drawer.lines.append(line_dict)
+        # 将线段加入closed_lines列表中，并检查是否能构成封闭图形
+        self.drawer.closed_lines.append(((start_x, start_y), (end_x, end_y)))
+
+        #--测试--
+        print(ClosedShape.is_closed_shape(self.drawer.closed_lines))
+
+        if ClosedShape.is_closed_shape(self.drawer.closed_lines):
+            # 如果能构成封闭图形，则添加到closed_shapes中，并清空closed_lines
+            ClosedShape.add_closed_shape(self.drawer.closed_lines, self.drawer.closed_shapes)
+            self.drawer.closed_lines.clear()
+
         self.refresh_item_list()
 
 
@@ -129,6 +138,11 @@ class RectangleDrawer(QWidget):
             for i, line in enumerate(self.drawer.lines):
                 if line['id'] == selected_id:
                     self.drawer.lines.pop(i)
+                    # 在 closed_lines 列表中查找对应的线段，然后删除它
+                    for j, closed_line in enumerate(self.drawer.closed_lines):
+                        if closed_line['segments'][0] == (line_dict['start_x'], line_dict['start_y']) and closed_line['segments'][1] == (line_dict['end_x'], line_dict['end_y']):
+                            self.drawer.closed_lines.pop(j)
+                            break
                     break
         elif selected_type == 'rect':
             for i, rect in enumerate(self.drawer.rectangles):
@@ -167,6 +181,14 @@ class RectangleDrawer(QWidget):
 
             list_item = QListWidgetItem(item_str)
             list_item.setData(Qt.UserRole, item_data)
+            list_item.setData(Qt.DisplayRole, item_str)
+            self.drawer.item_list.addItem(list_item)
+
+        # 显示self.drawer.closed_shapes里面的内容
+        for shape in self.drawer.closed_shapes:
+            item_str = f'{shape["name"]}'
+            list_item = QListWidgetItem(item_str)
+            list_item.setData(Qt.UserRole, ('closed_shape', shape["name"]))
             list_item.setData(Qt.DisplayRole, item_str)
             self.drawer.item_list.addItem(list_item)
 
@@ -230,7 +252,7 @@ class RectangleDrawer(QWidget):
         # 更新矩形在画布上的位置和大小
         selected_rect['item'].setRect(x, y, width, height)
 
-        # 更新矩形列表中的显示信息
+        # 更新矩形列表中的显示信息0
         selected_rect['name'] = f'Rectangle {current_row + 1}: ({x}, {y}), ({width}, {height})'
         self.refresh_rectangles_list
 

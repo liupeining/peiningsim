@@ -20,6 +20,10 @@ class DrawerInit(QWidget):
         self.rectangles = []
         self.lines = []
 
+        # 封闭图形列表待判断/封闭多边形存储
+        self.closed_lines = []
+        self.closed_shapes = []
+
         # 创建文本框和按钮
         self.x_edit = QLineEdit()
         self.y_edit = QLineEdit()
