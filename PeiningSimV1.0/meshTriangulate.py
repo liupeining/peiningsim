@@ -29,11 +29,18 @@ class MeshTriangulate:
             if isinstance(item, pg.QtGui.QGraphicsLineItem):
                 start = item.line().p1()
                 end = item.line().p2()
-                start_index = len(points)
-                points.extend([(start.x(), start.y()), (end.x(), end.y())])
-                segments.add((start_index, start_index + 1))
+                if (start.x(), start.y()) not in points:
+                    points.append((start.x(), start.y()))
+                if (end.x(), end.y()) not in points:
+                    points.append((end.x(), end.y()))
+                segments.add((points.index((start.x(), start.y())), points.index((end.x(), end.y()))))
+
         points = np.array(points)
         segments = np.array(list(segments))
+
+        #--测试--
+        # print("points:", points)
+        # print("segments:", segments)
 
         # 调用triangle库进行网格分割
         mesh = triangle.triangulate({'vertices': points, 'segments': segments}, f'pa{area}')

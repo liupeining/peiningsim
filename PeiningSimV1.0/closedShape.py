@@ -4,7 +4,6 @@ from pyqtgraph.Point import Point
 class ClosedShape:
 
     @classmethod
-    #待完成：记得删除线段时也要从closed_line里删除对应的线段。
     def add_closed_shape(cls, segments, closed_shapes):
         name = f'Polygon {len(closed_shapes) + 1}'
         polygon = {'name': name, 'segments': segments}

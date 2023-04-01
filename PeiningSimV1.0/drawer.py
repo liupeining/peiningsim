@@ -113,7 +113,7 @@ class RectangleDrawer(QWidget):
         self.drawer.closed_lines.append(((start_x, start_y), (end_x, end_y)))
 
         #--测试--
-        print(ClosedShape.is_closed_shape(self.drawer.closed_lines))
+        # print(ClosedShape.is_closed_shape(self.drawer.closed_lines))
 
         if ClosedShape.is_closed_shape(self.drawer.closed_lines):
             # 如果能构成封闭图形，则添加到closed_shapes中，并清空closed_lines
@@ -140,7 +140,7 @@ class RectangleDrawer(QWidget):
                     self.drawer.lines.pop(i)
                     # 在 closed_lines 列表中查找对应的线段，然后删除它
                     for j, closed_line in enumerate(self.drawer.closed_lines):
-                        if closed_line['segments'][0] == (line_dict['start_x'], line_dict['start_y']) and closed_line['segments'][1] == (line_dict['end_x'], line_dict['end_y']):
+                        if (line['start_x'], line['start_y']) in closed_line and (line['end_x'], line['end_y']) in closed_line:
                             self.drawer.closed_lines.pop(j)
                             break
                     break
