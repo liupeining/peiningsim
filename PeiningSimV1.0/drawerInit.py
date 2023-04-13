@@ -36,6 +36,7 @@ class DrawerInit(QWidget):
         self.line_button = QPushButton('Line')
         #self.undo_button = QPushButton('Undo')
         #self.redo_button = QPushButton('Redo')
+        self.mat_button = QPushButton('Add_Material')
 
         # ¥¥Ω®±Í«©
         x_label = QLabel('X(start_x):')
@@ -73,9 +74,10 @@ class DrawerInit(QWidget):
         self.button_layout.addWidget(self.change_button)
         self.button_layout.addWidget(self.triangulate_button)
 
-        #button_layout2 = QHBoxLayout()
+        self.button_layout2 = QHBoxLayout()
         #button_layout2.addWidget(self.undo_button)
         #button_layout2.addWidget(self.redo_button)
+        self.button_layout2.addWidget(self.mat_button)
 
         self.list_layout = QVBoxLayout()
         self.item_list = QListWidget()
@@ -86,6 +88,7 @@ class DrawerInit(QWidget):
         self.layout.addWidget(self.plot_widget)
         self.layout.addLayout(self.input_layout)
         self.layout.addLayout(self.button_layout)
+        self.layout.addLayout(self.button_layout2)
         self.layout.addLayout(self.list_layout)
         self.setLayout(self.layout)
 

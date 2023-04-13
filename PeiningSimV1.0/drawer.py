@@ -18,6 +18,7 @@ from PyQt5.QtCore import Qt
 from meshTriangulate import MeshTriangulate
 from drawerInit import DrawerInit
 from closedShape import ClosedShape
+from addMaterial import AddMaterial
 
 
 class RectangleDrawer(QWidget):
@@ -33,6 +34,7 @@ class RectangleDrawer(QWidget):
         self.drawer.change_button.clicked.connect(self.change_rectangle)
         self.drawer.triangulate_button.clicked.connect(self.triangulate_items)
         self.drawer.line_button.clicked.connect(self.draw_line)
+        self.drawer.mat_button.clicked.connect(self.add_material)
         #self.drawer.undo_button.clicked.connect(self.undo)
         #self.drawer.redo_button.clicked.connect(self.redo)
 
@@ -54,6 +56,15 @@ class RectangleDrawer(QWidget):
         handbook_action.triggered.connect(self.show_handbook_dialog)
         help_menu.addAction(handbook_action)
 
+    def add_material(self):
+        if self.mesh:
+            selected_item = self.drawer.item_list.currentItem()
+            selected_id = selected_item.data(Qt.UserRole)[1]
+            selected_type = selected_item.data(Qt.UserRole)[0]
+            #--测试--
+            #print("selected_id:", selected_id)
+            #print("selected_type:", selected_type)
+            AddMaterial.add_material(selected_type, selected_id, self.drawer, self.mesh)
 
 
     def draw_rectangle(self):
@@ -226,12 +237,12 @@ class RectangleDrawer(QWidget):
 
     def change_rectangle(self):
         # 获取当前选中的矩形信息
-        current_row = self.drawer.rectangles_list.currentRow()
+        current_row = self.drawer.item_list.currentRow()
         if current_row < 0:
             return
 
-        selected_item = self.drawer.rectangles_list.currentItem()
-        selected_id = selected_item.data(Qt.UserRole)
+        selected_item = self.drawer.item_list.currentItem()
+        selected_id = selected_item.data(Qt.UserRole)[1]
         for rect in self.drawer.rectangles:
             if rect['id'] == selected_id:
                 selected_rect = rect
@@ -254,7 +265,7 @@ class RectangleDrawer(QWidget):
 
         # 更新矩形列表中的显示信息0
         selected_rect['name'] = f'Rectangle {current_row + 1}: ({x}, {y}), ({width}, {height})'
-        self.refresh_rectangles_list
+        self.refresh_item_list()
 
 
     def triangulate_items(self):
@@ -266,7 +277,7 @@ class RectangleDrawer(QWidget):
         # 创建MeshTriangulate对象
         mesh_triangulate = MeshTriangulate(self.drawer.plot_widget, self.drawer.rectangles)
         # 调用MeshTriangulate对象的方法获取三角网格信息
-        mesh_triangulate.triangulate_items(area)
+        self.mesh = mesh_triangulate.triangulate_items(area)
 
 
     def show_about_dialog(self):

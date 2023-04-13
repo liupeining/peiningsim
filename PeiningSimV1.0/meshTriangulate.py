@@ -68,6 +68,5 @@ class MeshTriangulate:
             tri_item.setPen(pen)
             self.plot_widget.addItem(tri_item)
 
-
-
+        return mesh
 
