@@ -45,6 +45,14 @@ class MeshTriangulate:
         # 调用triangle库进行网格分割
         mesh = triangle.triangulate({'vertices': points, 'segments': segments}, f'pa{area}')
 
+        # 创建vertices_w_m标签
+        vertices_w_m = []
+        for vertex in mesh['vertices']:
+            vertices_w_m.append({'vertex': vertex, 'material': None})
+
+        # 将vertices_w_m标签添加到mesh中
+        mesh['vertices_w_m'] = vertices_w_m
+
         # 在画布上绘制三角网格
         lines = mesh['segments']
         tris = mesh['triangles']

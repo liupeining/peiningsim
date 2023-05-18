@@ -19,6 +19,10 @@ from meshTriangulate import MeshTriangulate
 from drawerInit import DrawerInit
 from closedShape import ClosedShape
 from addMaterial import AddMaterial
+from addMaterialDialog import AddMaterialDialog
+from xmlExport import XmlExport
+from PyQt5.QtWidgets import QFileDialog
+from xmlSolver import XmlSolver
 
 
 class RectangleDrawer(QWidget):
@@ -37,6 +41,8 @@ class RectangleDrawer(QWidget):
         self.drawer.mat_button.clicked.connect(self.add_material)
         #self.drawer.undo_button.clicked.connect(self.undo)
         #self.drawer.redo_button.clicked.connect(self.redo)
+        self.drawer.export_button.clicked.connect(self.export_to_xml)
+        self.drawer.solve_button.clicked.connect(self.solve_xml)
 
         # 连接列表项的双击事件
         self.drawer.item_list.itemDoubleClicked.connect(self.highlight_item)
@@ -55,16 +61,41 @@ class RectangleDrawer(QWidget):
         handbook_action = QAction('Handbook', self.drawer)
         handbook_action.triggered.connect(self.show_handbook_dialog)
         help_menu.addAction(handbook_action)
+   
 
     def add_material(self):
         if self.mesh:
             selected_item = self.drawer.item_list.currentItem()
             selected_id = selected_item.data(Qt.UserRole)[1]
             selected_type = selected_item.data(Qt.UserRole)[0]
-            #--测试--
-            #print("selected_id:", selected_id)
-            #print("selected_type:", selected_type)
-            AddMaterial.add_material(selected_type, selected_id, self.drawer, self.mesh)
+
+            selected_rect = None
+            for rect in self.drawer.rectangles:
+                if rect['id'] == selected_id:
+                    selected_rect = rect
+                    break
+
+            if selected_rect:
+                dialog = AddMaterialDialog(self)
+                #print(selected_rect)
+                dialog.add_material(selected_rect, self.mesh['vertices_w_m'])
+
+    def solve_xml(self):
+        file_dialog = QFileDialog()
+        filename, _ = file_dialog.getOpenFileName(None, "Select XML file", "", "XML Files (*.xml)")
+
+        if filename:
+            xml_solver = XmlSolver(filename)
+            xml_solver.read_xml_file()
+            xml_solver.solve()
+        
+
+    def export_to_xml(self):
+        self.xml_exporter = XmlExport(self.mesh)
+        filename, _ = QFileDialog.getSaveFileName(self, 'Export XML', '', 'XML Files (*.xml)')
+        if filename:
+            self.xml_exporter.export_mesh_to_xml(filename)
+
 
 
     def draw_rectangle(self):

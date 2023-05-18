@@ -31,6 +31,8 @@
     <Compile Include="drawer.py" />
     <Compile Include="meshTriangulate.py" />
     <Compile Include="xmlExport.py" />
+    <Compile Include="addMaterialDialog.py" />
+    <Compile Include="xmlSolver.py" />
   </ItemGroup>
   <ItemGroup>
     <InterpreterReference Include="Global|ContinuumAnalytics|Anaconda39-64" />

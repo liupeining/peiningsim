@@ -1,45 +1,48 @@
-# -*- coding: utf-8 -*-
 import xml.etree.ElementTree as ET
+from PyQt5.QtWidgets import QFileDialog
+
+
+# 使用示例
+# xml_exporter = XmlExport(mesh)
+# xml_exporter.export_mesh_to_xml("mesh.xml")
 
 class XmlExport:
-    def __init__(self):
-        self.xml_root = ET.Element("root")
+    def __init__(self, mesh):
+        self.mesh = mesh
 
-    def add_material(self, material_name, density, conductivity):
-        material = ET.SubElement(self.xml_root, "Material")
-        name = ET.SubElement(material, "Name")
-        name.text = material_name
-        dens = ET.SubElement(material, "Density")
-        dens.text = str(density)
-        cond = ET.SubElement(material, "Conductivity")
-        cond.text = str(conductivity)
+    def export_mesh_to_xml(self, filename):
+        # 创建根节点
+        root = ET.Element("Mesh")
 
-    def add_rect(self, x, y, width, height, material_name):
-        rect = ET.SubElement(self.xml_root, "Rect")
-        pos_x = ET.SubElement(rect, "PosX")
-        pos_x.text = str(x)
-        pos_y = ET.SubElement(rect, "PosY")
-        pos_y.text = str(y)
-        w = ET.SubElement(rect, "Width")
-        w.text = str(width)
-        h = ET.SubElement(rect, "Height")
-        h.text = str(height)
-        mat = ET.SubElement(rect, "Material")
-        mat.text = material_name
+        # 添加点集信息
+        vertices_elem = ET.SubElement(root, "Vertices")
+        for vertex_data in self.mesh['vertices_w_m']:
+            vertex = vertex_data['vertex']
+            material = vertex_data['material']
+            vertex_elem = ET.SubElement(vertices_elem, "Vertex")
+            ET.SubElement(vertex_elem, "X").text = str(vertex[0])
+            ET.SubElement(vertex_elem, "Y").text = str(vertex[1])
+            ET.SubElement(vertex_elem, "Material").text = str(material)
 
-    def add_line(self, start_x, start_y, end_x, end_y, material_name):
-        line = ET.SubElement(self.xml_root, "Line")
-        s_x = ET.SubElement(line, "StartX")
-        s_x.text = str(start_x)
-        s_y = ET.SubElement(line, "StartY")
-        s_y.text = str(start_y)
-        e_x = ET.SubElement(line, "EndX")
-        e_x.text = str(end_x)
-        e_y = ET.SubElement(line, "EndY")
-        e_y.text = str(end_y)
-        mat = ET.SubElement(line, "Material")
-        mat.text = material_name
+        # 添加线段信息
+        segments_elem = ET.SubElement(root, "Segments")
+        for segment in self.mesh['segments']:
+            segment_elem = ET.SubElement(segments_elem, "Segment")
+            ET.SubElement(segment_elem, "Start").text = str(segment[0])
+            ET.SubElement(segment_elem, "End").text = str(segment[1])
 
-    def export_to_xml(self, file_name):
-        tree = ET.ElementTree(self.xml_root)
-        tree.write(file_name)
+        # 添加三角形信息
+        triangles_elem = ET.SubElement(root, "Triangles")
+        for triangle in self.mesh['triangles']:
+            triangle_elem = ET.SubElement(triangles_elem, "Triangle")
+            ET.SubElement(triangle_elem, "Vertex1").text = str(triangle[0])
+            ET.SubElement(triangle_elem, "Vertex2").text = str(triangle[1])
+            ET.SubElement(triangle_elem, "Vertex3").text = str(triangle[2])
+
+        # 创建XML文档对象
+        xml_tree = ET.ElementTree(root)
+
+        # 将XML文档写入文件
+        xml_tree.write(filename, encoding="utf-8", xml_declaration=True)
+
+

@@ -15,7 +15,7 @@ class DrawerInit(QWidget):
     def initUI(self):
         # 创建画布
         self.plot_widget = pg.PlotWidget()
-        self.plot_widget.setFixedSize(1800, 1000)
+        self.plot_widget.setFixedSize(1000, 400)
         self.plot_widget.setAspectLocked(True, ratio=1)
         self.rectangles = []
         self.lines = []
@@ -36,7 +36,9 @@ class DrawerInit(QWidget):
         self.line_button = QPushButton('Line')
         #self.undo_button = QPushButton('Undo')
         #self.redo_button = QPushButton('Redo')
-        self.mat_button = QPushButton('Add_Material')
+        self.mat_button = QPushButton('Add Material')
+        self.export_button = QPushButton('Export XML')
+        self.solve_button = QPushButton('Solve')
 
         # 创建标签
         x_label = QLabel('X(start_x):')
@@ -78,6 +80,7 @@ class DrawerInit(QWidget):
         #button_layout2.addWidget(self.undo_button)
         #button_layout2.addWidget(self.redo_button)
         self.button_layout2.addWidget(self.mat_button)
+        self.button_layout2.addWidget(self.export_button)
 
         self.list_layout = QVBoxLayout()
         self.item_list = QListWidget()
@@ -90,6 +93,7 @@ class DrawerInit(QWidget):
         self.layout.addLayout(self.button_layout)
         self.layout.addLayout(self.button_layout2)
         self.layout.addLayout(self.list_layout)
+        self.layout.addWidget(self.solve_button)
         self.setLayout(self.layout)
 
 
