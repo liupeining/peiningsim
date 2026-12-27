@@ -2,7 +2,7 @@ import xml.etree.ElementTree as ET
 from PyQt5.QtWidgets import QFileDialog
 
 
-# Ê¹ÓÃÊ¾Àı
+# ä½¿ç”¨ç¤ºä¾‹
 # xml_exporter = XmlExport(mesh)
 # xml_exporter.export_mesh_to_xml("mesh.xml")
 
@@ -11,10 +11,10 @@ class XmlExport:
         self.mesh = mesh
 
     def export_mesh_to_xml(self, filename):
-        # ´´½¨¸ù½Úµã
+        # åˆ›å»ºæ ¹èŠ‚ç‚¹
         root = ET.Element("Mesh")
 
-        # Ìí¼Óµã¼¯ĞÅÏ¢
+        # æ·»åŠ ç‚¹é›†ä¿¡æ¯
         vertices_elem = ET.SubElement(root, "Vertices")
         for vertex_data in self.mesh['vertices_w_m']:
             vertex = vertex_data['vertex']
@@ -24,14 +24,14 @@ class XmlExport:
             ET.SubElement(vertex_elem, "Y").text = str(vertex[1])
             ET.SubElement(vertex_elem, "Material").text = str(material)
 
-        # Ìí¼ÓÏß¶ÎĞÅÏ¢
+        # æ·»åŠ çº¿æ®µä¿¡æ¯
         segments_elem = ET.SubElement(root, "Segments")
         for segment in self.mesh['segments']:
             segment_elem = ET.SubElement(segments_elem, "Segment")
             ET.SubElement(segment_elem, "Start").text = str(segment[0])
             ET.SubElement(segment_elem, "End").text = str(segment[1])
 
-        # Ìí¼ÓÈı½ÇĞÎĞÅÏ¢
+        # æ·»åŠ ä¸‰è§’å½¢ä¿¡æ¯
         triangles_elem = ET.SubElement(root, "Triangles")
         for triangle in self.mesh['triangles']:
             triangle_elem = ET.SubElement(triangles_elem, "Triangle")
@@ -39,10 +39,10 @@ class XmlExport:
             ET.SubElement(triangle_elem, "Vertex2").text = str(triangle[1])
             ET.SubElement(triangle_elem, "Vertex3").text = str(triangle[2])
 
-        # ´´½¨XMLÎÄµµ¶ÔÏó
+        # åˆ›å»ºXMLæ–‡æ¡£å¯¹è±¡
         xml_tree = ET.ElementTree(root)
 
-        # ½«XMLÎÄµµĞ´ÈëÎÄ¼ş
+        # å°†XMLæ–‡æ¡£å†™å…¥æ–‡ä»¶
         xml_tree.write(filename, encoding="utf-8", xml_declaration=True)
 
 

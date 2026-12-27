@@ -1,10 +1,10 @@
 class AddMaterial:
     @classmethod
     def add_material(cls, selected_type, selected_id, drawer, mesh):
-        # »ñÈ¡ÓÃ»§Ñ¡ÔñµÄ²ÄÁÏÀàĞÍºÍ²ÄÁÏID
+        # è·å–ç”¨æˆ·é€‰æ‹©çš„ææ–™ç±»å‹å’Œææ–™ID
         material_type, material_id = cls.get_material_selection()
         
-        # ±éÀúËùÓĞµÄ½Úµã£¬ÅĞ¶Ï½ÚµãÊÇ·ñÔÚÓÃ»§Ñ¡ÔñµÄ¾ØĞÎ»ò¶à±ßĞÎÄÚ²¿
+        # éå†æ‰€æœ‰çš„èŠ‚ç‚¹ï¼Œåˆ¤æ–­èŠ‚ç‚¹æ˜¯å¦åœ¨ç”¨æˆ·é€‰æ‹©çš„çŸ©å½¢æˆ–å¤šè¾¹å½¢å†…éƒ¨
         for triangle in mesh['triangles']:
             p1 = mesh['vertices'][triangle[0]]
             p2 = mesh['vertices'][triangle[1]]
@@ -14,20 +14,20 @@ class AddMaterial:
                                  QPointF(p3[0], p3[1])])
             for item in drawer.items():
                 if isinstance(item, (QGraphicsPolygonItem, QGraphicsRectItem)):
-                    # ÅĞ¶Ï½ÚµãÊÇ·ñÔÚ¸ÃĞÎ×´ÄÚ²¿
+                    # åˆ¤æ–­èŠ‚ç‚¹æ˜¯å¦åœ¨è¯¥å½¢çŠ¶å†…éƒ¨
                     if polygon.containsPoint(item.pos(), Qt.OddEvenFill):
-                        # Èç¹û¸Ã½ÚµãÒÑ¾­ÓĞÁË²ÄÁÏ£¬Ôòºó¸³¸øµÄ²ÄÁÏÄÜ¹»¸²¸ÇÖ®Ç°µÄ²ÄÁÏ
+                        # å¦‚æœè¯¥èŠ‚ç‚¹å·²ç»æœ‰äº†ææ–™ï¼Œåˆ™åèµ‹ç»™çš„ææ–™èƒ½å¤Ÿè¦†ç›–ä¹‹å‰çš„ææ–™
                         if 'material' in item.data():
                             item.data()['material'] = {'id': material_id, 'type': material_type}
                         else:
                             item.setData({'material': {'id': material_id, 'type': material_type}})
         
-        # Ö®ºó½«Õâ¸öÈı½ÇĞÎÍø¸ñºÍ¶ÔÓ¦µÄ²ÄÁÏĞÅÏ¢µ¼³öxml¸ñÊ½£¬ÕâÀï¿ÉÒÔÉÔºóÊµÏÖ
+        # ä¹‹åå°†è¿™ä¸ªä¸‰è§’å½¢ç½‘æ ¼å’Œå¯¹åº”çš„ææ–™ä¿¡æ¯å¯¼å‡ºxmlæ ¼å¼ï¼Œè¿™é‡Œå¯ä»¥ç¨åå®ç°
         cls.export_to_xml(mesh, drawer)
     
     @staticmethod
     def get_material_selection():
-        # µ÷ÓÃQInputDialog»ñÈ¡ÓÃ»§ÊäÈë
+        # è°ƒç”¨QInputDialogè·å–ç”¨æˆ·è¾“å…¥
         material_type, ok = QInputDialog.getText(None, 'Input material type', 'Please enter the material type')
         if not ok:
             material_type = 'default'
@@ -38,5 +38,5 @@ class AddMaterial:
     
     @staticmethod
     def export_to_xml(mesh, drawer):
-        # ½«Íø¸ñºÍ¶ÔÓ¦µÄ²ÄÁÏĞÅÏ¢µ¼³öÎªxml¸ñÊ½£¬ÊµÏÖ¸Ã·½·¨
+        # å°†ç½‘æ ¼å’Œå¯¹åº”çš„ææ–™ä¿¡æ¯å¯¼å‡ºä¸ºxmlæ ¼å¼ï¼Œå®ç°è¯¥æ–¹æ³•
         pass

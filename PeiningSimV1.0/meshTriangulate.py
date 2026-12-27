@@ -11,7 +11,7 @@ class MeshTriangulate:
         self.rectangles = rectangles
 
     def triangulate_items(self, area):
-        # »ñÈ¡µã¼¯ºÍÏß¶Î¼¯
+        # è·å–ç‚¹é›†å’Œçº¿æ®µé›†
         points = []
         segments = set()
         for rect in self.rectangles:
@@ -38,22 +38,22 @@ class MeshTriangulate:
         points = np.array(points)
         segments = np.array(list(segments))
 
-        #--²âÊÔ--
+        #--æµ‹è¯•--
         # print("points:", points)
         # print("segments:", segments)
 
-        # µ÷ÓÃtriangle¿â½øĞĞÍø¸ñ·Ö¸î
+        # è°ƒç”¨triangleåº“è¿›è¡Œç½‘æ ¼åˆ†å‰²
         mesh = triangle.triangulate({'vertices': points, 'segments': segments}, f'pa{area}')
 
-        # ´´½¨vertices_w_m±êÇ©
+        # åˆ›å»ºvertices_w_mæ ‡ç­¾
         vertices_w_m = []
         for vertex in mesh['vertices']:
             vertices_w_m.append({'vertex': vertex, 'material': None})
 
-        # ½«vertices_w_m±êÇ©Ìí¼Óµ½meshÖĞ
+        # å°†vertices_w_mæ ‡ç­¾æ·»åŠ åˆ°meshä¸­
         mesh['vertices_w_m'] = vertices_w_m
 
-        # ÔÚ»­²¼ÉÏ»æÖÆÈı½ÇÍø¸ñ
+        # åœ¨ç”»å¸ƒä¸Šç»˜åˆ¶ä¸‰è§’ç½‘æ ¼
         lines = mesh['segments']
         tris = mesh['triangles']
         pen = pg.mkPen(color='y', width=1)

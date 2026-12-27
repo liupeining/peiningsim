@@ -29,10 +29,10 @@ class RectangleDrawer(QWidget):
     def __init__(self):
         super().__init__()
 
-        # ÊµÀı»¯ DrawerInit Àà
+        # å®ä¾‹åŒ– DrawerInit ç±»
         self.drawer = DrawerInit(self)
 
-        # Á¬½Ó°´Å¥µÄµã»÷ÊÂ¼ş
+        # è¿æ¥æŒ‰é’®çš„ç‚¹å‡»äº‹ä»¶
         self.drawer.draw_button.clicked.connect(self.draw_rectangle)
         self.drawer.delete_button.clicked.connect(self.delete_item)
         self.drawer.change_button.clicked.connect(self.change_rectangle)
@@ -44,10 +44,10 @@ class RectangleDrawer(QWidget):
         self.drawer.export_button.clicked.connect(self.export_to_xml)
         self.drawer.solve_button.clicked.connect(self.solve_xml)
 
-        # Á¬½ÓÁĞ±íÏîµÄË«»÷ÊÂ¼ş
+        # è¿æ¥åˆ—è¡¨é¡¹çš„åŒå‡»äº‹ä»¶
         self.drawer.item_list.itemDoubleClicked.connect(self.highlight_item)
 
-        #´´½¨°ïÖú²Ëµ¥À¸
+        #åˆ›å»ºå¸®åŠ©èœå•æ 
         menu_bar = QMenuBar()
         self.drawer.layout.setMenuBar(menu_bar)
 
@@ -99,19 +99,19 @@ class RectangleDrawer(QWidget):
 
 
     def draw_rectangle(self):
-        # ´ÓÎÄ±¾¿òÖĞ»ñÈ¡¾ØĞÎµÄÎ»ÖÃºÍ´óĞ¡
+        # ä»æ–‡æœ¬æ¡†ä¸­è·å–çŸ©å½¢çš„ä½ç½®å’Œå¤§å°
         x = float(self.drawer.x_edit.text())
         y = float(self.drawer.y_edit.text())
         width = float(self.drawer.width_edit.text())
         height = float(self.drawer.height_edit.text())
 
-        # ÔÚ»­²¼ÉÏ»æÖÆ¾ØĞÎ
+        # åœ¨ç”»å¸ƒä¸Šç»˜åˆ¶çŸ©å½¢
         rect_item = pg.QtGui.QGraphicsRectItem(x, y, width, height)
         pen = pg.mkPen(color='w', width=2)
         rect_item.setPen(pen)
         self.drawer.plot_widget.addItem(rect_item)
 
-        # ½«ĞÂ¾ØĞÎµÄĞÅÏ¢Ìí¼Óµ½ÁĞ±íÖĞ
+        # å°†æ–°çŸ©å½¢çš„ä¿¡æ¯æ·»åŠ åˆ°åˆ—è¡¨ä¸­
         rect_dict = {
             'id': id(rect_item),
             'x': x,
@@ -128,19 +128,19 @@ class RectangleDrawer(QWidget):
 
 
     def draw_line(self):
-        # ´ÓÎÄ±¾¿òÖĞ»ñÈ¡Ïß¶ÎµÄÆğÊ¼µãºÍ½áÊøµã
+        # ä»æ–‡æœ¬æ¡†ä¸­è·å–çº¿æ®µçš„èµ·å§‹ç‚¹å’Œç»“æŸç‚¹
         start_x = float(self.drawer.x_edit.text())
         start_y = float(self.drawer.y_edit.text())
         end_x = float(self.drawer.width_edit.text())
         end_y = float(self.drawer.height_edit.text())
 
-        # ÔÚ»­²¼ÉÏ»æÖÆÏß¶Î
+        # åœ¨ç”»å¸ƒä¸Šç»˜åˆ¶çº¿æ®µ
         line_item = pg.QtGui.QGraphicsLineItem(start_x, start_y, end_x, end_y)
         pen = pg.mkPen(color='w', width=2)
         line_item.setPen(pen)
         self.drawer.plot_widget.addItem(line_item)
 
-        # ½«ĞÂÏß¶ÎµÄĞÅÏ¢Ìí¼Óµ½ÁĞ±íÖĞ
+        # å°†æ–°çº¿æ®µçš„ä¿¡æ¯æ·»åŠ åˆ°åˆ—è¡¨ä¸­
         line_dict = {
             'id': id(line_item),
             'start_x': start_x,
@@ -151,14 +151,14 @@ class RectangleDrawer(QWidget):
             'name': f'Line {len(self.drawer.lines) + 1}: ({start_x}, {start_y}), ({end_x}, {end_y})'
         }
         self.drawer.lines.append(line_dict)
-        # ½«Ïß¶Î¼ÓÈëclosed_linesÁĞ±íÖĞ£¬²¢¼ì²éÊÇ·ñÄÜ¹¹³É·â±ÕÍ¼ĞÎ
+        # å°†çº¿æ®µåŠ å…¥closed_linesåˆ—è¡¨ä¸­ï¼Œå¹¶æ£€æŸ¥æ˜¯å¦èƒ½æ„æˆå°é—­å›¾å½¢
         self.drawer.closed_lines.append(((start_x, start_y), (end_x, end_y)))
 
-        #--²âÊÔ--
+        #--æµ‹è¯•--
         # print(ClosedShape.is_closed_shape(self.drawer.closed_lines))
 
         if ClosedShape.is_closed_shape(self.drawer.closed_lines):
-            # Èç¹ûÄÜ¹¹³É·â±ÕÍ¼ĞÎ£¬ÔòÌí¼Óµ½closed_shapesÖĞ£¬²¢Çå¿Õclosed_lines
+            # å¦‚æœèƒ½æ„æˆå°é—­å›¾å½¢ï¼Œåˆ™æ·»åŠ åˆ°closed_shapesä¸­ï¼Œå¹¶æ¸…ç©ºclosed_lines
             ClosedShape.add_closed_shape(self.drawer.closed_lines, self.drawer.closed_shapes)
             self.drawer.closed_lines.clear()
 
@@ -167,7 +167,7 @@ class RectangleDrawer(QWidget):
 
 
     def delete_item(self):
-        # ´ÓÁĞ±íÖĞÉ¾³ıÑ¡¶¨µÄÏîÄ¿
+        # ä»åˆ—è¡¨ä¸­åˆ é™¤é€‰å®šçš„é¡¹ç›®
         current_row = self.drawer.item_list.currentRow()
         if current_row < 0:
             return
@@ -180,7 +180,7 @@ class RectangleDrawer(QWidget):
             for i, line in enumerate(self.drawer.lines):
                 if line['id'] == selected_id:
                     self.drawer.lines.pop(i)
-                    # ÔÚ closed_lines ÁĞ±íÖĞ²éÕÒ¶ÔÓ¦µÄÏß¶Î£¬È»ºóÉ¾³ıËü
+                    # åœ¨ closed_lines åˆ—è¡¨ä¸­æŸ¥æ‰¾å¯¹åº”çš„çº¿æ®µï¼Œç„¶ååˆ é™¤å®ƒ
                     for j, closed_line in enumerate(self.drawer.closed_lines):
                         if (line['start_x'], line['start_y']) in closed_line and (line['end_x'], line['end_y']) in closed_line:
                             self.drawer.closed_lines.pop(j)
@@ -194,7 +194,7 @@ class RectangleDrawer(QWidget):
 
         self.refresh_item_list()
 
-        # ´Ó»­²¼ÉÏÉ¾³ıÑ¡¶¨µÄ¾ØĞÎ»òÏß¶Î
+        # ä»ç”»å¸ƒä¸Šåˆ é™¤é€‰å®šçš„çŸ©å½¢æˆ–çº¿æ®µ
         for item in self.drawer.plot_widget.items():
             if id(item) == selected_id:
                 self.drawer.plot_widget.removeItem(item)
@@ -203,21 +203,21 @@ class RectangleDrawer(QWidget):
 
 
     def refresh_item_list(self):
-        # Ë¢ĞÂÏîÁĞ±í
+        # åˆ·æ–°é¡¹åˆ—è¡¨
         self.drawer.item_list.clear()
 
-        # ÁĞ³öËùÓĞÏî£¨¾ØĞÎºÍÏß¶Î£©
+        # åˆ—å‡ºæ‰€æœ‰é¡¹ï¼ˆçŸ©å½¢å’Œçº¿æ®µï¼‰
         items = self.drawer.lines + self.drawer.rectangles
 
-        # ·ÖÀàÏÔÊ¾Ïî
+        # åˆ†ç±»æ˜¾ç¤ºé¡¹
         for i, item in enumerate(items):
-            # ´´½¨Ò»¸öQListWidgetItem¶ÔÏó£¬°üº¬ÏîĞÅÏ¢µÄ×Ö·û´®
+            # åˆ›å»ºä¸€ä¸ªQListWidgetItemå¯¹è±¡ï¼ŒåŒ…å«é¡¹ä¿¡æ¯çš„å­—ç¬¦ä¸²
             if 'x' in item:
-                # Èç¹ûÊÇ¾ØĞÎ£¬Ôò½«ÆäÓëQListWidgetItem¹ØÁª
+                # å¦‚æœæ˜¯çŸ©å½¢ï¼Œåˆ™å°†å…¶ä¸QListWidgetItemå…³è”
                 item_str = f'Rectangle {i+1}: ({item["x"]}, {item["y"]}), ({item["width"]}, {item["height"]})'
                 item_data = ('rect', item["id"])
             else:
-                # Èç¹ûÊÇÏß¶Î£¬Ôò½«ÆäÓëQListWidgetItem¹ØÁª
+                # å¦‚æœæ˜¯çº¿æ®µï¼Œåˆ™å°†å…¶ä¸QListWidgetItemå…³è”
                 item_str = f'Line {i+1}: ({item["start_x"]}, {item["start_y"]}), ({item["end_x"]}, {item["end_y"]})'
                 item_data = ('line', item["id"])
 
@@ -226,7 +226,7 @@ class RectangleDrawer(QWidget):
             list_item.setData(Qt.DisplayRole, item_str)
             self.drawer.item_list.addItem(list_item)
 
-        # ÏÔÊ¾self.drawer.closed_shapesÀïÃæµÄÄÚÈİ
+        # æ˜¾ç¤ºself.drawer.closed_shapesé‡Œé¢çš„å†…å®¹
         for shape in self.drawer.closed_shapes:
             item_str = f'{shape["name"]}'
             list_item = QListWidgetItem(item_str)
@@ -236,19 +236,19 @@ class RectangleDrawer(QWidget):
 
 
     def highlight_item(self, item):
-        # »ñÈ¡µ±Ç°Ñ¡ÖĞÏîµÄIDºÍÀàĞÍ
+        # è·å–å½“å‰é€‰ä¸­é¡¹çš„IDå’Œç±»å‹
         selected_id = item.data(Qt.UserRole)[1]
         item_type = item.data(Qt.UserRole)[0]
 
-        # ±éÀúËùÓĞµÄ¾ØĞÎºÍÏß¶Î
+        # éå†æ‰€æœ‰çš„çŸ©å½¢å’Œçº¿æ®µ
         for shape in self.drawer.rectangles + self.drawer.lines:
             if shape['id'] == selected_id:
-                # Èç¹û¸ÃĞÎ×´ÊÇ±»Ñ¡ÖĞµÄ£¬½«ÆäÑÕÉ«ÉèÎª»ÆÉ«
-                shape['item'].setZValue(100)  # ÉèÖÃ½Ï¸ßµÄ z-value
+                # å¦‚æœè¯¥å½¢çŠ¶æ˜¯è¢«é€‰ä¸­çš„ï¼Œå°†å…¶é¢œè‰²è®¾ä¸ºé»„è‰²
+                shape['item'].setZValue(100)  # è®¾ç½®è¾ƒé«˜çš„ z-value
                 pen = pg.mkPen(color='y', width=2)
                 shape['item'].setPen(pen)
 
-                # ¸ù¾İÀàĞÍÏÔÊ¾²ÎÊı
+                # æ ¹æ®ç±»å‹æ˜¾ç¤ºå‚æ•°
                 if item_type == 'line':
                     self.drawer.x_edit.setText(str(shape['start_x']))
                     self.drawer.y_edit.setText(str(shape['start_y']))
@@ -260,14 +260,14 @@ class RectangleDrawer(QWidget):
                     self.drawer.width_edit.setText(str(shape['width']))
                     self.drawer.height_edit.setText(str(shape['height']))
             else:
-                # Èç¹û¸ÃĞÎ×´²»ÊÇ±»Ñ¡ÖĞµÄ£¬½«ÆäÑÕÉ«ÉèÎª°×É«
+                # å¦‚æœè¯¥å½¢çŠ¶ä¸æ˜¯è¢«é€‰ä¸­çš„ï¼Œå°†å…¶é¢œè‰²è®¾ä¸ºç™½è‰²
                 pen = pg.mkPen(color='w', width=2)
                 shape['item'].setPen(pen)
 
 
 
     def change_rectangle(self):
-        # »ñÈ¡µ±Ç°Ñ¡ÖĞµÄ¾ØĞÎĞÅÏ¢
+        # è·å–å½“å‰é€‰ä¸­çš„çŸ©å½¢ä¿¡æ¯
         current_row = self.drawer.item_list.currentRow()
         if current_row < 0:
             return
@@ -279,35 +279,35 @@ class RectangleDrawer(QWidget):
                 selected_rect = rect
                 break
 
-        # »ñÈ¡ĞŞ¸ÄºóµÄ¾ØĞÎ²ÎÊı
+        # è·å–ä¿®æ”¹åçš„çŸ©å½¢å‚æ•°
         x = float(self.drawer.x_edit.text())
         y = float(self.drawer.y_edit.text())
         width = float(self.drawer.width_edit.text())
         height = float(self.drawer.height_edit.text())
 
-        # ¸üĞÂ¾ØĞÎĞÅÏ¢
+        # æ›´æ–°çŸ©å½¢ä¿¡æ¯
         selected_rect['x'] = x
         selected_rect['y'] = y
         selected_rect['width'] = width
         selected_rect['height'] = height
 
-        # ¸üĞÂ¾ØĞÎÔÚ»­²¼ÉÏµÄÎ»ÖÃºÍ´óĞ¡
+        # æ›´æ–°çŸ©å½¢åœ¨ç”»å¸ƒä¸Šçš„ä½ç½®å’Œå¤§å°
         selected_rect['item'].setRect(x, y, width, height)
 
-        # ¸üĞÂ¾ØĞÎÁĞ±íÖĞµÄÏÔÊ¾ĞÅÏ¢0
+        # æ›´æ–°çŸ©å½¢åˆ—è¡¨ä¸­çš„æ˜¾ç¤ºä¿¡æ¯0
         selected_rect['name'] = f'Rectangle {current_row + 1}: ({x}, {y}), ({width}, {height})'
         self.refresh_item_list()
 
 
     def triangulate_items(self):
-        # µ÷ÓÃQInputDialog»ñÈ¡ÓÃ»§ÊäÈë
+        # è°ƒç”¨QInputDialogè·å–ç”¨æˆ·è¾“å…¥
         area, ok = QInputDialog.getDouble(None, 'Input mesh area', 'Please enter the size of mesh area', 0.01, 0.0001, 10, 4)
         if not ok: 
             return
 
-        # ´´½¨MeshTriangulate¶ÔÏó
+        # åˆ›å»ºMeshTriangulateå¯¹è±¡
         mesh_triangulate = MeshTriangulate(self.drawer.plot_widget, self.drawer.rectangles)
-        # µ÷ÓÃMeshTriangulate¶ÔÏóµÄ·½·¨»ñÈ¡Èı½ÇÍø¸ñĞÅÏ¢
+        # è°ƒç”¨MeshTriangulateå¯¹è±¡çš„æ–¹æ³•è·å–ä¸‰è§’ç½‘æ ¼ä¿¡æ¯
         self.mesh = mesh_triangulate.triangulate_items(area)
 
 

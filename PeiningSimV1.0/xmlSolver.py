@@ -11,7 +11,7 @@ class XmlSolver:
         tree = ET.parse(filename)
         root = tree.getroot()
 
-        # ¶ÁÈ¡µã¼¯ĞÅÏ¢
+        # è¯»å–ç‚¹é›†ä¿¡æ¯
         vertices_w_m = []
         vertices_elem = root.find("Vertices")
         for vertex_elem in vertices_elem.findall("Vertex"):
@@ -20,7 +20,7 @@ class XmlSolver:
             material = int(vertex_elem.find("Material").text)
             vertices_w_m.append({'vertex': [x, y], 'material': material})
 
-        # ¶ÁÈ¡Ïß¶ÎĞÅÏ¢
+        # è¯»å–çº¿æ®µä¿¡æ¯
         segments = []
         segments_elem = root.find("Segments")
         for segment_elem in segments_elem.findall("Segment"):
@@ -28,7 +28,7 @@ class XmlSolver:
             end = int(segment_elem.find("End").text)
             segments.append([start, end])
 
-        # ¶ÁÈ¡Èı½ÇĞÎĞÅÏ¢
+        # è¯»å–ä¸‰è§’å½¢ä¿¡æ¯
         triangles = []
         triangles_elem = root.find("Triangles")
         for triangle_elem in triangles_elem.findall("Triangle"):

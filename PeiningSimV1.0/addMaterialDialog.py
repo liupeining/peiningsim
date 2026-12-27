@@ -30,7 +30,7 @@ class AddMaterialDialog(QDialog):
                 #print(vertex['material'])
                 point_x, point_y = vertex['vertex']
                 if self.is_point_inside_rectangle(point_x, point_y, x, y, width, height):
-                    # ¸øµã¸³ÓèÓÃ»§Ìí¼ÓµÄ²ÄÁÏÊôĞÔ
+                    # ç»™ç‚¹èµ‹äºˆç”¨æˆ·æ·»åŠ çš„ææ–™å±æ€§
                     vertex['material'] = material
                     #print(vertex['material'])
     

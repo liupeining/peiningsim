@@ -6,25 +6,25 @@ import numpy as np
 class DrawerInit(QWidget):
     def __init__(self, parent):
         super().__init__(parent)
-        # ¶¨Òå¸¸×é¼ş
+        # å®šä¹‰çˆ¶ç»„ä»¶
         self.parent = parent
 
-        # µ÷ÓÃ·½·¨½øĞĞ³õÊ¼»¯
+        # è°ƒç”¨æ–¹æ³•è¿›è¡Œåˆå§‹åŒ–
         self.initUI()
 
     def initUI(self):
-        # ´´½¨»­²¼
+        # åˆ›å»ºç”»å¸ƒ
         self.plot_widget = pg.PlotWidget()
         self.plot_widget.setFixedSize(1000, 400)
         self.plot_widget.setAspectLocked(True, ratio=1)
         self.rectangles = []
         self.lines = []
 
-        # ·â±ÕÍ¼ĞÎÁĞ±í´ıÅĞ¶Ï/·â±Õ¶à±ßĞÎ´æ´¢
+        # å°é—­å›¾å½¢åˆ—è¡¨å¾…åˆ¤æ–­/å°é—­å¤šè¾¹å½¢å­˜å‚¨
         self.closed_lines = []
         self.closed_shapes = []
 
-        # ´´½¨ÎÄ±¾¿òºÍ°´Å¥
+        # åˆ›å»ºæ–‡æœ¬æ¡†å’ŒæŒ‰é’®
         self.x_edit = QLineEdit()
         self.y_edit = QLineEdit()
         self.width_edit = QLineEdit()
@@ -40,13 +40,13 @@ class DrawerInit(QWidget):
         self.export_button = QPushButton('Export XML')
         self.solve_button = QPushButton('Solve')
 
-        # ´´½¨±êÇ©
+        # åˆ›å»ºæ ‡ç­¾
         x_label = QLabel('X(start_x):')
         y_label = QLabel('Y(start_y):')
         width_label = QLabel('Width(end_x):')
         height_label = QLabel('Height(end_y):')
 
-        # ´´½¨²¼¾Ö
+        # åˆ›å»ºå¸ƒå±€
         x_layout = QHBoxLayout()
         x_layout.addWidget(x_label)
         x_layout.addWidget(self.x_edit)
@@ -86,7 +86,7 @@ class DrawerInit(QWidget):
         self.item_list = QListWidget()
         self.list_layout.addWidget(self.item_list)
 
-        # ´´½¨²¼¾Ö
+        # åˆ›å»ºå¸ƒå±€
         self.layout = QVBoxLayout()
         self.layout.addWidget(self.plot_widget)
         self.layout.addLayout(self.input_layout)

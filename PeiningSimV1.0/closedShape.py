@@ -12,21 +12,21 @@ class ClosedShape:
     @classmethod
     def is_closed_shape(cls, segments):
 
-        # ¼ì²é¶à±ßĞÎµÄµãÊı£¬Èç¹ûĞ¡ÓÚ3¸öÔò²»ÊÇ·â±ÕÍ¼ĞÎ
+        # æ£€æŸ¥å¤šè¾¹å½¢çš„ç‚¹æ•°ï¼Œå¦‚æœå°äº3ä¸ªåˆ™ä¸æ˜¯å°é—­å›¾å½¢
         if len(segments) < 3:
             return False
 
-        # ¼ÇÂ¼Ã¿¸öµã³öÏÖµÄ´ÎÊı
+        # è®°å½•æ¯ä¸ªç‚¹å‡ºç°çš„æ¬¡æ•°
         point_count = {}
         for segment in segments:
             p1, p2 = segment
             point_count[p1] = point_count.get(p1, 0) + 1
             point_count[p2] = point_count.get(p2, 0) + 1
 
-        # ¼ì²éÃ¿¸öµã³öÏÖµÄ´ÎÊı£¬Èç¹û²»ÊÇÅ¼ÊıÔò²»ÊÇ·â±ÕÍ¼ĞÎ
+        # æ£€æŸ¥æ¯ä¸ªç‚¹å‡ºç°çš„æ¬¡æ•°ï¼Œå¦‚æœä¸æ˜¯å¶æ•°åˆ™ä¸æ˜¯å°é—­å›¾å½¢
         for point, count in point_count.items():
 
-            #--²âÊÔ--
+            #--æµ‹è¯•--
             #print("point:", point)
             #print("count:", count)
 
