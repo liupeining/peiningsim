@@ -1,6 +1,4 @@
 import xml.etree.ElementTree as ET
-from PyQt5.QtWidgets import QFileDialog
-import fenics as fe
 
 
 class XmlSolver:
@@ -11,16 +9,18 @@ class XmlSolver:
         tree = ET.parse(filename)
         root = tree.getroot()
 
-        # 读取点集信息
+        # Read the vertices
         vertices_w_m = []
         vertices_elem = root.find("Vertices")
         for vertex_elem in vertices_elem.findall("Vertex"):
             x = float(vertex_elem.find("X").text)
             y = float(vertex_elem.find("Y").text)
-            material = int(vertex_elem.find("Material").text)
+            material = vertex_elem.find("Material").text
+            if material == 'None':
+                material = None
             vertices_w_m.append({'vertex': [x, y], 'material': material})
 
-        # 读取线段信息
+        # Read the segments
         segments = []
         segments_elem = root.find("Segments")
         for segment_elem in segments_elem.findall("Segment"):
@@ -28,7 +28,7 @@ class XmlSolver:
             end = int(segment_elem.find("End").text)
             segments.append([start, end])
 
-        # 读取三角形信息
+        # Read the triangles
         triangles = []
         triangles_elem = root.find("Triangles")
         for triangle_elem in triangles_elem.findall("Triangle"):
@@ -40,20 +40,5 @@ class XmlSolver:
         self.mesh = {'vertices_w_m': vertices_w_m, 'segments': segments, 'triangles': triangles}
 
     def solve(self):
-        if self.mesh is None:
-            print("XML file not read or invalid mesh data.")
-            return
-
-        # Perform electromagnetic field finite element simulation using the Fenics library
-        # Implement your simulation code here
-        # ...
-
-
-def solve_xml_file():
-    file_dialog = QFileDialog()
-    filename, _ = file_dialog.getOpenFileName(None, "Select XML file", "", "XML Files (*.xml)")
-
-    if filename:
-        xml_solver = XmlSolver()
-        xml_solver.read_xml_file(filename)
-        xml_solver.solve()
+        # Solving is not implemented. The plan was an electromagnetic finite element simulation with FEniCS
+        raise NotImplementedError('The solver is not implemented yet.')

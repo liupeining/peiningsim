@@ -22,7 +22,6 @@
     <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="addMaterial.py" />
     <Compile Include="closedShape.py" />
     <Compile Include="drawerInit.py" />
     <Compile Include="main.py">

@@ -1,80 +1,66 @@
-import pyqtgraph as pg
-from PyQt5.QtWidgets import QApplication, QMenu, QMenuBar, QWidget, QPushButton, QLineEdit, QLabel, QVBoxLayout, QHBoxLayout, QListWidgetItem, QListWidget, QToolTip, QAction, QDialog, QInputDialog
 import numpy as np
+import pyqtgraph as pg
 import triangle
+from PyQt5.QtCore import QPointF
+from PyQt5.QtGui import QPolygonF
+from PyQt5.QtWidgets import QGraphicsPolygonItem
 
 
 class MeshTriangulate:
 
-    def __init__(self, plot_widget, rectangles):
+    def __init__(self, plot_widget, rectangles, lines):
         self.plot_widget = plot_widget
         self.rectangles = rectangles
+        self.lines = lines
+        self.items = []
+
+    def collect_geometry(self):
+        # Collect points and segments. Keep each point once, because duplicates crash the triangle library
+        point_index = {}
+        segments = set()
+
+        def index(x, y):
+            return point_index.setdefault((x, y), len(point_index))
+
+        def add_segment(start, end):
+            a, b = index(*start), index(*end)
+            if a != b:
+                segments.add((min(a, b), max(a, b)))
+
+        for rect in self.rectangles:
+            left, bottom = rect['x'], rect['y']
+            right, top = left + rect['width'], bottom + rect['height']
+            corners = [(left, bottom), (right, bottom), (right, top), (left, top)]
+            for i in range(4):
+                add_segment(corners[i], corners[(i + 1) % 4])
+
+        for line in self.lines:
+            add_segment((line['start_x'], line['start_y']), (line['end_x'], line['end_y']))
+
+        return list(point_index), sorted(segments)
 
     def triangulate_items(self, area):
-        # 获取点集和线段集
-        points = []
-        segments = set()
-        for rect in self.rectangles:
-            points.extend([(rect['x'], rect['y']),
-                           (rect['x'] + rect['width'], rect['y']),
-                           (rect['x'] + rect['width'], rect['y'] + rect['height']),
-                           (rect['x'], rect['y'] + rect['height'])])
+        points, segments = self.collect_geometry()
+        if len(points) < 3:
+            return None
 
-            segments.update([(len(points) - 4, len(points) - 3),
-                             (len(points) - 3, len(points) - 2),
-                             (len(points) - 2, len(points) - 1),
-                             (len(points) - 1, len(points) - 4)])
+        # Triangulate. p: keep the segments, j: drop unused points, a: largest area
+        mesh = triangle.triangulate({'vertices': np.array(points), 'segments': np.array(segments)}, f'pja{area:.6f}')
 
-        for item in self.plot_widget.items():
-            if isinstance(item, pg.QtGui.QGraphicsLineItem):
-                start = item.line().p1()
-                end = item.line().p2()
-                if (start.x(), start.y()) not in points:
-                    points.append((start.x(), start.y()))
-                if (end.x(), end.y()) not in points:
-                    points.append((end.x(), end.y()))
-                segments.add((points.index((start.x(), start.y())), points.index((end.x(), end.y()))))
+        # No triangles are created if no shape is closed
+        if 'triangles' not in mesh:
+            return None
 
-        points = np.array(points)
-        segments = np.array(list(segments))
+        # vertices_w_m stores the material of each vertex
+        mesh['vertices_w_m'] = [{'vertex': vertex, 'material': None} for vertex in mesh['vertices']]
 
-        #--测试--
-        # print("points:", points)
-        # print("segments:", segments)
-
-        # 调用triangle库进行网格分割
-        mesh = triangle.triangulate({'vertices': points, 'segments': segments}, f'pa{area}')
-
-        # 创建vertices_w_m标签
-        vertices_w_m = []
-        for vertex in mesh['vertices']:
-            vertices_w_m.append({'vertex': vertex, 'material': None})
-
-        # 将vertices_w_m标签添加到mesh中
-        mesh['vertices_w_m'] = vertices_w_m
-
-        # 在画布上绘制三角网格
-        lines = mesh['segments']
-        tris = mesh['triangles']
+        # Draw the mesh on the canvas
         pen = pg.mkPen(color='y', width=1)
-
-        for line in lines:
-            start = mesh['vertices'][line[0]]
-            end = mesh['vertices'][line[1]]
-            line_item = pg.QtGui.QGraphicsLineItem(start[0], start[1], end[0], end[1])
-            line_item.setPen(pen)
-            self.plot_widget.addItem(line_item)
-
-        for tri in tris:
-            p1 = mesh['vertices'][tri[0]]
-            p2 = mesh['vertices'][tri[1]]
-            p3 = mesh['vertices'][tri[2]]
-            polygon = pg.QtGui.QPolygonF([pg.QtCore.QPointF(p1[0], p1[1]),
-                                          pg.QtCore.QPointF(p2[0], p2[1]),
-                                          pg.QtCore.QPointF(p3[0], p3[1])])
-            tri_item = pg.QtGui.QGraphicsPolygonItem(polygon)
+        for tri in mesh['triangles']:
+            polygon = QPolygonF([QPointF(*mesh['vertices'][i]) for i in tri])
+            tri_item = QGraphicsPolygonItem(polygon)
             tri_item.setPen(pen)
             self.plot_widget.addItem(tri_item)
+            self.items.append(tri_item)
 
         return mesh
-

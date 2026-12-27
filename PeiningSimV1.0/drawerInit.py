@@ -1,30 +1,28 @@
 import pyqtgraph as pg
-from PyQt5.QtWidgets import QApplication, QMenu, QMenuBar, QWidget, QPushButton, QLineEdit, QLabel, QVBoxLayout, QHBoxLayout, QListWidgetItem, QListWidget, QToolTip, QAction, QDialog, QInputDialog
-from PyQt5.QtCore import Qt
-import numpy as np
+from PyQt5.QtWidgets import QWidget, QPushButton, QLineEdit, QLabel, QVBoxLayout, QHBoxLayout, QListWidget
 
 class DrawerInit(QWidget):
     def __init__(self, parent):
         super().__init__(parent)
-        # 定义父组件
+        # Parent widget
         self.parent = parent
 
-        # 调用方法进行初始化
+        # Set up the interface
         self.initUI()
 
     def initUI(self):
-        # 创建画布
+        # Create the canvas
         self.plot_widget = pg.PlotWidget()
-        self.plot_widget.setFixedSize(1000, 400)
+        self.plot_widget.setMinimumSize(600, 300)
         self.plot_widget.setAspectLocked(True, ratio=1)
         self.rectangles = []
         self.lines = []
 
-        # 封闭图形列表待判断/封闭多边形存储
+        # Lines that may still form a closed shape, and the closed polygons found so far
         self.closed_lines = []
         self.closed_shapes = []
 
-        # 创建文本框和按钮
+        # Create the text boxes and buttons
         self.x_edit = QLineEdit()
         self.y_edit = QLineEdit()
         self.width_edit = QLineEdit()
@@ -40,13 +38,13 @@ class DrawerInit(QWidget):
         self.export_button = QPushButton('Export XML')
         self.solve_button = QPushButton('Solve')
 
-        # 创建标签
+        # Create the labels
         x_label = QLabel('X(start_x):')
         y_label = QLabel('Y(start_y):')
         width_label = QLabel('Width(end_x):')
         height_label = QLabel('Height(end_y):')
 
-        # 创建布局
+        # Create the layout
         x_layout = QHBoxLayout()
         x_layout.addWidget(x_label)
         x_layout.addWidget(self.x_edit)
@@ -86,13 +84,13 @@ class DrawerInit(QWidget):
         self.item_list = QListWidget()
         self.list_layout.addWidget(self.item_list)
 
-        # 创建布局
+        # Create the layout
         self.layout = QVBoxLayout()
-        self.layout.addWidget(self.plot_widget)
+        self.layout.addWidget(self.plot_widget, 3)
         self.layout.addLayout(self.input_layout)
         self.layout.addLayout(self.button_layout)
         self.layout.addLayout(self.button_layout2)
-        self.layout.addLayout(self.list_layout)
+        self.layout.addLayout(self.list_layout, 1)
         self.layout.addWidget(self.solve_button)
         self.setLayout(self.layout)
 
