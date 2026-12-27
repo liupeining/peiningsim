@@ -19,14 +19,14 @@ class AddMaterialDialog(QDialog):
         self.setLayout(layout)
 
     def get_material(self):
-        # 返回用户输入的材料名称，取消或留空时返回 None
+        # Return the material name, or None if the user cancels or leaves it empty
         if self.exec_() == QDialog.Accepted:
             return self.material_input.text().strip() or None
         return None
 
 
 def apply_material(vertices, rect, material):
-    # 给位于矩形内部或边界上的点赋予材料
+    # Assign the material to every vertex inside or on the edge of the rectangle
     for vertex in vertices:
         point_x, point_y = vertex['vertex']
         if is_point_inside_rectangle(point_x, point_y, rect['x'], rect['y'], rect['width'], rect['height']):
@@ -34,7 +34,7 @@ def apply_material(vertices, rect, material):
 
 
 def is_point_inside_rectangle(point_x, point_y, rect_x, rect_y, rect_width, rect_height):
-    # 边界上的点可能有极小的浮点误差，因此留一点余量
+    # Allow a small margin, because points on the edge can have rounding errors
     margin = 1e-9 * max(1, abs(rect_x), abs(rect_y), rect_width, rect_height)
     return (
         rect_x - margin <= point_x <= rect_x + rect_width + margin and

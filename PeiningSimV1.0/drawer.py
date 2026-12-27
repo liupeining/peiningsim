@@ -31,22 +31,22 @@ class RectangleDrawer(QWidget):
     def __init__(self):
         super().__init__()
 
-        # 实例化 DrawerInit 类
+        # Build the interface
         self.drawer = DrawerInit(self)
 
-        # 让界面填满窗口，并随窗口缩放
+        # Let the interface fill the window and resize with it
         self.setWindowTitle('PeiningSim')
         window_layout = QVBoxLayout(self)
         window_layout.setContentsMargins(0, 0, 0, 0)
         window_layout.addWidget(self.drawer)
         self.resize(1000, 800)
 
-        # 当前的网格、画布上的网格图形，以及按添加顺序记录的材料
+        # The current mesh, its items on the canvas, and the materials in the order they were added
         self.mesh = None
         self.mesh_items = []
         self.materials = []
 
-        # 连接按钮的点击事件
+        # Connect the buttons
         self.drawer.draw_button.clicked.connect(self.draw_rectangle)
         self.drawer.delete_button.clicked.connect(self.delete_item)
         self.drawer.change_button.clicked.connect(self.change_rectangle)
@@ -58,10 +58,10 @@ class RectangleDrawer(QWidget):
         self.drawer.export_button.clicked.connect(self.export_to_xml)
         self.drawer.solve_button.clicked.connect(self.solve_xml)
 
-        # 连接列表项的双击事件
+        # Connect double-clicks in the list
         self.drawer.item_list.itemDoubleClicked.connect(self.highlight_item)
 
-        #创建帮助菜单栏
+        # Create the Help menu
         menu_bar = QMenuBar()
         self.drawer.layout.setMenuBar(menu_bar)
 
@@ -81,7 +81,7 @@ class RectangleDrawer(QWidget):
         QMessageBox.warning(self, 'PeiningSim', message)
 
     def read_numbers(self):
-        # 读取四个文本框，输入无效时提示用户并返回 None
+        # Read the four boxes. If the input is invalid, tell the user and return None
         edits = (self.drawer.x_edit, self.drawer.y_edit, self.drawer.width_edit, self.drawer.height_edit)
         try:
             numbers = [float(edit.text()) for edit in edits]
@@ -100,7 +100,7 @@ class RectangleDrawer(QWidget):
         return numbers
 
     def selected(self):
-        # 返回列表中选中项的类型和 ID
+        # Return the type and ID of the selected list item
         item = self.drawer.item_list.currentItem()
         return item.data(Qt.UserRole) if item else (None, None)
 
@@ -113,7 +113,7 @@ class RectangleDrawer(QWidget):
         return None
 
     def clear_mesh(self):
-        # 图形改变后旧网格不再有效，将其从画布上移除
+        # A mesh is outdated once a shape changes, so remove it from the canvas
         for item in self.mesh_items:
             self.drawer.plot_widget.removeItem(item)
         self.mesh_items = []
@@ -129,7 +129,7 @@ class RectangleDrawer(QWidget):
         if material is None:
             return
 
-        # 重叠部分以最后添加的材料为准
+        # Where shapes overlap, the material added last wins
         self.materials = [entry for entry in self.materials if entry[0] is not rect]
         self.materials.append((rect, material))
         rect['material'] = material
@@ -176,19 +176,19 @@ class RectangleDrawer(QWidget):
                 self.warn(f'Could not save the file: {error}')
 
     def draw_rectangle(self):
-        # 从文本框中获取矩形的位置和大小
+        # Read the position and size of the rectangle from the boxes
         numbers = self.read_rectangle()
         if numbers is None:
             return
         x, y, width, height = numbers
 
-        # 在画布上绘制矩形
+        # Draw the rectangle on the canvas
         rect_item = QGraphicsRectItem(x, y, width, height)
         pen = pg.mkPen(color='w', width=2)
         rect_item.setPen(pen)
         self.drawer.plot_widget.addItem(rect_item)
 
-        # 将新矩形的信息添加到列表中
+        # Add the new rectangle to the list
         rect_dict = {
             'id': id(rect_item),
             'x': x,
@@ -206,7 +206,7 @@ class RectangleDrawer(QWidget):
 
 
     def draw_line(self):
-        # 从文本框中获取线段的起始点和结束点
+        # Read the start and end point of the line from the boxes
         numbers = self.read_numbers()
         if numbers is None:
             return
@@ -215,13 +215,13 @@ class RectangleDrawer(QWidget):
             self.warn('The start and end of a line must be different.')
             return
 
-        # 在画布上绘制线段
+        # Draw the line on the canvas
         line_item = QGraphicsLineItem(start_x, start_y, end_x, end_y)
         pen = pg.mkPen(color='w', width=2)
         line_item.setPen(pen)
         self.drawer.plot_widget.addItem(line_item)
 
-        # 将新线段的信息添加到列表中
+        # Add the new line to the list
         line_dict = {
             'id': id(line_item),
             'start_x': start_x,
@@ -232,14 +232,14 @@ class RectangleDrawer(QWidget):
             'segment': ((start_x, start_y), (end_x, end_y))
         }
         self.drawer.lines.append(line_dict)
-        # 将线段加入closed_lines列表中，并检查是否能构成封闭图形
+        # Add the line to closed_lines, then check whether it completes a closed shape
         segment = line_dict['segment']
         self.drawer.closed_lines.append(segment)
 
-        # 只检查与新线段相连的线段，其他没画完的图形不影响判断
+        # Only check lines connected to the new one, so other unfinished shapes do not interfere
         connected = ClosedShape.connected_segments(self.drawer.closed_lines, segment)
         if ClosedShape.is_closed_shape(connected):
-            # 如果能构成封闭图形，则添加到closed_shapes中，并从closed_lines中移除
+            # If it does, move the lines from closed_lines to closed_shapes
             ClosedShape.add_closed_shape(connected, self.drawer.closed_shapes)
             self.drawer.closed_lines = [other for other in self.drawer.closed_lines
                                         if not any(other is used for used in connected)]
@@ -250,7 +250,7 @@ class RectangleDrawer(QWidget):
 
 
     def delete_item(self):
-        # 从列表和画布中删除选定的项目
+        # Delete the selected item from the list and the canvas
         selected_type, selected_id = self.selected()
 
         if selected_type == 'rect':
@@ -262,7 +262,7 @@ class RectangleDrawer(QWidget):
             line = next(line for line in self.drawer.lines if line['id'] == selected_id)
             self.remove_line(line)
         elif selected_type == 'closed_shape':
-            # 删除多边形时，同时删除它的所有边
+            # Deleting a polygon also deletes all of its sides
             shape = next(shape for shape in self.drawer.closed_shapes if id(shape) == selected_id)
             self.drawer.closed_shapes.remove(shape)
             for line in self.lines_of(shape):
@@ -282,7 +282,7 @@ class RectangleDrawer(QWidget):
         self.drawer.plot_widget.removeItem(line['item'])
         segment = line['segment']
 
-        # 如果线段属于某个多边形，该多边形不再封闭，其余的边放回closed_lines
+        # If the line belonged to a polygon, the polygon is open now. Put its other sides back into closed_lines
         for shape in self.drawer.closed_shapes:
             if any(segment is side for side in shape['segments']):
                 self.drawer.closed_shapes.remove(shape)
@@ -291,7 +291,7 @@ class RectangleDrawer(QWidget):
         self.drawer.closed_lines = [other for other in self.drawer.closed_lines if other is not segment]
 
     def refresh_item_list(self):
-        # 刷新项列表，并保留当前选中的项目
+        # Refresh the list and keep the current selection
         selected = self.selected()
         self.drawer.item_list.clear()
 
@@ -316,19 +316,19 @@ class RectangleDrawer(QWidget):
             self.drawer.item_list.setCurrentItem(list_item)
 
     def highlight_item(self, item):
-        # 获取当前选中项的ID和类型
+        # Get the ID and type of the selected item
         selected_id = item.data(Qt.UserRole)[1]
         item_type = item.data(Qt.UserRole)[0]
 
-        # 遍历所有的矩形和线段
+        # Go through all rectangles and lines
         for shape in self.drawer.rectangles + self.drawer.lines:
             if shape['id'] == selected_id:
-                # 如果该形状是被选中的，将其颜色设为黄色
-                shape['item'].setZValue(100)  # 设置较高的 z-value
+                # Show the selected shape in yellow
+                shape['item'].setZValue(100)  # draw it above the others
                 pen = pg.mkPen(color='y', width=2)
                 shape['item'].setPen(pen)
 
-                # 根据类型显示参数
+                # Show its numbers in the boxes
                 if item_type == 'line':
                     self.drawer.x_edit.setText(str(shape['start_x']))
                     self.drawer.y_edit.setText(str(shape['start_y']))
@@ -340,25 +340,25 @@ class RectangleDrawer(QWidget):
                     self.drawer.width_edit.setText(str(shape['width']))
                     self.drawer.height_edit.setText(str(shape['height']))
             else:
-                # 如果该形状不是被选中的，将其颜色设为白色
+                # Show all other shapes in white
                 pen = pg.mkPen(color='w', width=2)
                 shape['item'].setPen(pen)
 
 
 
     def change_rectangle(self):
-        # 获取当前选中的矩形
+        # Get the selected rectangle
         rect = self.selected_rectangle()
         if rect is None:
             self.warn('Please select a rectangle in the list first.')
             return
 
-        # 获取修改后的矩形参数
+        # Read the new values
         numbers = self.read_rectangle()
         if numbers is None:
             return
 
-        # 更新矩形信息，以及它在画布上的位置和大小
+        # Update the stored values and the rectangle on the canvas
         rect['x'], rect['y'], rect['width'], rect['height'] = numbers
         rect['item'].setRect(*numbers)
 
@@ -366,12 +366,12 @@ class RectangleDrawer(QWidget):
         self.refresh_item_list()
 
     def triangulate_items(self):
-        # 调用QInputDialog获取用户输入
+        # Ask for the largest triangle area
         area, ok = QInputDialog.getDouble(self, 'Input mesh area', 'Largest area allowed for one triangle', 0.01, 0.0001, 10, 4)
         if not ok: 
             return
 
-        # 先移除旧网格，再生成新网格
+        # Remove the old mesh, then build the new one
         self.clear_mesh()
         mesh_triangulate = MeshTriangulate(self.drawer.plot_widget, self.drawer.rectangles, self.drawer.lines)
         self.mesh = mesh_triangulate.triangulate_items(area)

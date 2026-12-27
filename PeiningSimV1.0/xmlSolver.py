@@ -9,7 +9,7 @@ class XmlSolver:
         tree = ET.parse(filename)
         root = tree.getroot()
 
-        # 读取点集信息
+        # Read the vertices
         vertices_w_m = []
         vertices_elem = root.find("Vertices")
         for vertex_elem in vertices_elem.findall("Vertex"):
@@ -20,7 +20,7 @@ class XmlSolver:
                 material = None
             vertices_w_m.append({'vertex': [x, y], 'material': material})
 
-        # 读取线段信息
+        # Read the segments
         segments = []
         segments_elem = root.find("Segments")
         for segment_elem in segments_elem.findall("Segment"):
@@ -28,7 +28,7 @@ class XmlSolver:
             end = int(segment_elem.find("End").text)
             segments.append([start, end])
 
-        # 读取三角形信息
+        # Read the triangles
         triangles = []
         triangles_elem = root.find("Triangles")
         for triangle_elem in triangles_elem.findall("Triangle"):
@@ -40,5 +40,5 @@ class XmlSolver:
         self.mesh = {'vertices_w_m': vertices_w_m, 'segments': segments, 'triangles': triangles}
 
     def solve(self):
-        # 求解部分尚未实现。原计划用 FEniCS 做电磁场有限元仿真
+        # Solving is not implemented. The plan was an electromagnetic finite element simulation with FEniCS
         raise NotImplementedError('The solver is not implemented yet.')

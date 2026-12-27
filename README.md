@@ -1,10 +1,23 @@
 # PeiningSim
 
-A small desktop app for preparing a 2D simulation: draw shapes, assign materials, split everything into a triangle mesh, and export the mesh as XML. I wrote it in Python with PyQt5 in spring 2023.
+The first part of my own electromagnetic simulation software: a desktop app that turns a 2D drawing into a mesh that a solver can work on. I wrote it in Python with PyQt5 in spring 2023.
 
 ![Two rectangles and a triangle, split into a mesh](docs/screenshot.png)
 
-> **The solver is not implemented.** The plan was to run an electromagnetic finite element simulation on the mesh. The app currently covers the steps before that. The **Solve** button only reads an exported file and reports its size.
+## The idea
+
+Programs that simulate electric and magnetic fields usually work in four steps. I wanted to build all of them myself, and started from the beginning:
+
+| Step | What happens | Status |
+|---|---|:---:|
+| 1. Geometry | Draw the shapes, such as a wire or an iron core | Done |
+| 2. Materials | Say what each shape is made of, because copper and iron affect a field differently | Done for rectangles |
+| 3. Mesh | Split the shapes into small triangles and save them as XML | Done |
+| 4. Solver | Calculate the field on every triangle, then show the result | **Not built** |
+
+The mesh matters because of how the finite element method works. The field equations are too hard to solve exactly for most shapes. On a tiny triangle, a simple approximation is enough. Smaller triangles give a more accurate result and take longer to calculate.
+
+I planned to write step 4 with [FEniCS](https://fenicsproject.org/), a library for finite element simulations. For now, the **Solve** button only reads an exported file and reports its size.
 
 ## Run it
 
