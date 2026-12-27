@@ -1,5 +1,4 @@
 import xml.etree.ElementTree as ET
-from PyQt5.QtWidgets import QFileDialog
 
 
 # 使用示例
@@ -44,5 +43,3 @@ class XmlExport:
 
         # 将XML文档写入文件
         xml_tree.write(filename, encoding="utf-8", xml_declaration=True)
-
-

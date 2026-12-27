@@ -1,7 +1,5 @@
 import pyqtgraph as pg
-from PyQt5.QtWidgets import QApplication, QMenu, QMenuBar, QWidget, QPushButton, QLineEdit, QLabel, QVBoxLayout, QHBoxLayout, QListWidgetItem, QListWidget, QToolTip, QAction, QDialog, QInputDialog
-from PyQt5.QtCore import Qt
-import numpy as np
+from PyQt5.QtWidgets import QWidget, QPushButton, QLineEdit, QLabel, QVBoxLayout, QHBoxLayout, QListWidget
 
 class DrawerInit(QWidget):
     def __init__(self, parent):
@@ -15,7 +13,7 @@ class DrawerInit(QWidget):
     def initUI(self):
         # 创建画布
         self.plot_widget = pg.PlotWidget()
-        self.plot_widget.setFixedSize(1000, 400)
+        self.plot_widget.setMinimumSize(600, 300)
         self.plot_widget.setAspectLocked(True, ratio=1)
         self.rectangles = []
         self.lines = []
@@ -88,11 +86,11 @@ class DrawerInit(QWidget):
 
         # 创建布局
         self.layout = QVBoxLayout()
-        self.layout.addWidget(self.plot_widget)
+        self.layout.addWidget(self.plot_widget, 3)
         self.layout.addLayout(self.input_layout)
         self.layout.addLayout(self.button_layout)
         self.layout.addLayout(self.button_layout2)
-        self.layout.addLayout(self.list_layout)
+        self.layout.addLayout(self.list_layout, 1)
         self.layout.addWidget(self.solve_button)
         self.setLayout(self.layout)
 

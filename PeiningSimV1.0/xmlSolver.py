@@ -1,6 +1,4 @@
 import xml.etree.ElementTree as ET
-from PyQt5.QtWidgets import QFileDialog
-import fenics as fe
 
 
 class XmlSolver:
@@ -17,7 +15,9 @@ class XmlSolver:
         for vertex_elem in vertices_elem.findall("Vertex"):
             x = float(vertex_elem.find("X").text)
             y = float(vertex_elem.find("Y").text)
-            material = int(vertex_elem.find("Material").text)
+            material = vertex_elem.find("Material").text
+            if material == 'None':
+                material = None
             vertices_w_m.append({'vertex': [x, y], 'material': material})
 
         # 读取线段信息
@@ -40,20 +40,5 @@ class XmlSolver:
         self.mesh = {'vertices_w_m': vertices_w_m, 'segments': segments, 'triangles': triangles}
 
     def solve(self):
-        if self.mesh is None:
-            print("XML file not read or invalid mesh data.")
-            return
-
-        # Perform electromagnetic field finite element simulation using the Fenics library
-        # Implement your simulation code here
-        # ...
-
-
-def solve_xml_file():
-    file_dialog = QFileDialog()
-    filename, _ = file_dialog.getOpenFileName(None, "Select XML file", "", "XML Files (*.xml)")
-
-    if filename:
-        xml_solver = XmlSolver()
-        xml_solver.read_xml_file(filename)
-        xml_solver.solve()
+        # 求解部分尚未实现。原计划用 FEniCS 做电磁场有限元仿真
+        raise NotImplementedError('The solver is not implemented yet.')
