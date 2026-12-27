@@ -1,4 +1,6 @@
-PyQt5>=5.15
+PyQt5==5.15.11
+# Newer Qt versions crash at startup on macOS when the app is started from a script
+PyQt5-Qt5==5.15.11; sys_platform == "darwin"
 pyqtgraph>=0.13
 numpy
 triangle

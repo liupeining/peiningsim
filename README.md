@@ -17,7 +17,9 @@ Programs that simulate electric and magnetic fields usually work in four steps. 
 
 The mesh matters because of how the finite element method works. The field equations are too hard to solve exactly for most shapes. On a tiny triangle, a simple approximation is enough. Smaller triangles give a more accurate result and take longer to calculate.
 
-I planned to write step 4 with [FEniCS](https://fenicsproject.org/), a library for finite element simulations. For now, the **Solve** button only reads an exported file and reports its size.
+I planned to write step 4 with [FEniCS](https://fenicsproject.org/), a library for finite element simulations. The **Solve** button only reads an exported file and reports its size.
+
+**I'm not planning to continue this project for now.** The first three steps work as described here.
 
 ## Run it
 
@@ -33,6 +35,10 @@ python PeiningSimV1.0/main.py
 On Windows, activate with `.venv\Scripts\activate` instead.
 
 ## Try it in one minute
+
+![Animation: two rectangles are drawn, set to iron and copper, split into a mesh, and exported](docs/usage.gif)
+
+The recording uses two shapes. To start with one:
 
 1. Enter `0`, `0`, `4`, `2` in the four boxes and click **Rectangle**.
 2. Select the rectangle in the list, click **Add Material**, and enter `copper`.
