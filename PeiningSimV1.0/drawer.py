@@ -395,8 +395,7 @@ class RectangleDrawer(QWidget):
                              '<p>This program is a drawing application part for the simulation application implemented using PyQt5 and pyqtgraph.</p>'
                              '<p>Author: PeiningLiu</p>'
                              '<p>Date: 2023-03-13</p>'
-                             '<p>GitHub: <a href="https://github.com/liupeining/peiningsim">https://github.com/liupeining/peiningsim</a></p>'
-                             '<p>private repository</p>')
+                             '<p>GitHub: <a href="https://github.com/liupeining/peiningsim">https://github.com/liupeining/peiningsim</a></p>')
         
         about_layout.addWidget(about_text_browser)
         about_dialog.setLayout(about_layout)
